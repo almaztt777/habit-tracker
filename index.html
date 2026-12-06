@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои привычки</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="page-header">
+        <p class="eyebrow">ШАГ ЗА ШАГОМ</p>
+        <h1>Мои привычки</h1>
+        <p class="subtitle">Маленькие действия каждый день.</p>
+      </header>
+
+      <section class="card" aria-labelledby="add-heading">
+        <h2 id="add-heading">Новая привычка</h2>
+        <form id="habit-form" novalidate>
+          <label for="habit-name">Название привычки</label>
+          <div class="form-row">
+            <input id="habit-name" name="name" type="text" placeholder="Например, читать 20 минут" autocomplete="off" required aria-describedby="form-error">
+            <button type="submit">Добавить</button>
+          </div>
+          <p id="form-error" class="error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="habits-section" aria-labelledby="list-heading">
+        <h2 id="list-heading">Список привычек</h2>
+        <p id="empty-message" class="empty-message">Пока нет привычек</p>
+        <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions" hidden></ul>
+      </section>
+    </main>
+  </body>
+</html>
