@@ -460,7 +460,8 @@
     const [year, month] = calendarMonthDate.split("-").map(Number);
     const firstDay = new Date(0);
     firstDay.setFullYear(year, month - 1, 1);
-    calendarMonth.textContent = firstDay.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+    calendarMonth.textContent = firstDay.toLocaleDateString("ru-RU", { month: "long", year: "numeric" })
+      .replace(/\d+/, String(year).padStart(4, "0"));
     calendarNext.disabled = calendarMonthDate.slice(0, 7) >= today().slice(0, 7);
     calendarPrevious.disabled = year === 1 && month === 1;
     const offset = (firstDay.getDay() + 6) % 7;
