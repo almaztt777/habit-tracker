@@ -30,8 +30,24 @@
       <section class="habits-section" aria-labelledby="list-heading">
         <h2 id="list-heading">Список привычек</h2>
         <p id="empty-message" class="empty-message">Пока нет привычек</p>
-        <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions" hidden></ul>
+        <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
     </main>
+    <template id="habit-template">
+      <li>
+        <p class="habit-name"></p>
+        <button type="button" class="edit-button secondary">Редактировать</button>
+        <form class="edit-form" novalidate hidden>
+          <label>Название привычки</label>
+          <input name="name" type="text" autocomplete="off" required>
+          <div class="edit-actions">
+            <button type="submit">Сохранить</button>
+            <button type="button" class="cancel-button secondary">Отмена</button>
+          </div>
+        </form>
+        <button type="button" class="delete-button danger">Удалить</button>
+        <p class="error" role="alert" hidden></p>
+      </li>
+    </template>
   </body>
 </html>

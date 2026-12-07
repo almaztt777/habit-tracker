@@ -50,6 +50,7 @@ label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; 
 .form-row { display: flex; align-items: stretch; gap: 12px; }
 
 input, button { min-height: 48px; border-radius: 12px; font: inherit; }
+button { min-width: 44px; }
 
 input {
   width: 100%;
@@ -93,6 +94,10 @@ input:focus-visible, button:focus-visible { outline: 3px solid #007aff; outline-
 .habit-list { margin: 0; padding: 0; list-style: none; }
 
 .habit-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 10px;
   padding: 20px 24px;
   border: 1px solid #e7e7ec;
@@ -100,8 +105,18 @@ input:focus-visible, button:focus-visible { outline: 3px solid #007aff; outline-
   background: #fff;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
+
+.habit-name { flex: 1 0 100%; min-width: 0; margin: 0; white-space: pre-wrap; }
+.edit-form { flex: 1 0 100%; min-width: 0; }
+.edit-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.habit-list .error { flex: 1 0 100%; margin: 0; }
+.secondary { background: #eef3fa; color: #0058bc; }
+.secondary:hover { background: #e0eaf7; }
+.secondary:active { background: #d3e1f3; }
+.danger { background: #fff0f1; color: #b42332; }
+.danger:hover { background: #ffe0e3; }
+.danger:active { background: #ffd0d5; }
 
 [hidden] { display: none !important; }
 
