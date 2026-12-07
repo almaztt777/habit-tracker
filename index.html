@@ -19,34 +19,87 @@
         <h2 id="add-heading">Новая привычка</h2>
         <form id="habit-form" novalidate>
           <label for="habit-name">Название привычки</label>
+          <input id="habit-name" name="name" type="text" placeholder="Например, чтение" autocomplete="off" required aria-describedby="form-error">
+          <label for="habit-unit">Единица измерения</label>
           <div class="form-row">
-            <input id="habit-name" name="name" type="text" placeholder="Например, читать 20 минут" autocomplete="off" required aria-describedby="form-error">
+            <input id="habit-unit" name="unit" type="text" placeholder="Например, мин" autocomplete="off" aria-describedby="unit-hint form-error">
             <button type="submit">Добавить</button>
           </div>
+          <p id="unit-hint" class="hint">Для внесения результатов назначьте единицу измерения.</p>
           <p id="form-error" class="error" role="alert" hidden></p>
         </form>
       </section>
 
       <section class="habits-section" aria-labelledby="list-heading">
         <h2 id="list-heading">Список привычек</h2>
+        <form id="date-form" class="date-form" novalidate>
+          <label for="execution-date">Дата выполнения</label>
+          <div class="form-row">
+            <input id="execution-date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГ" required aria-describedby="date-error">
+            <button id="calendar-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="calendar-panel">Календарь</button>
+            <button type="submit" class="secondary">Показать</button>
+          </div>
+          <div id="calendar-panel" class="calendar-panel" role="group" aria-label="Выбор даты в календаре" hidden>
+            <div class="calendar-header">
+              <button id="calendar-previous" type="button" class="secondary" aria-label="Предыдущий месяц">‹</button>
+              <p id="calendar-month" aria-live="polite"></p>
+              <button id="calendar-next" type="button" class="secondary" aria-label="Следующий месяц">›</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
+          </div>
+          <p id="date-error" class="error" role="alert" hidden></p>
+        </form>
+        <p id="load-error" class="error" role="alert" hidden></p>
+        <p id="selected-date" class="hint"></p>
         <p id="empty-message" class="empty-message">Пока нет привычек</p>
         <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
+      </section>
+      <section class="habits-section" aria-labelledby="archive-heading">
+        <h2 id="archive-heading">Архив</h2>
+        <p id="archive-empty" class="empty-message">В архиве нет привычек</p>
+        <ul id="archive-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
     </main>
     <template id="habit-template">
       <li>
         <p class="habit-name"></p>
+        <p class="habit-unit hint"></p>
         <button type="button" class="edit-button secondary">Редактировать</button>
         <form class="edit-form" novalidate hidden>
           <label>Название привычки</label>
           <input name="name" type="text" autocomplete="off" required>
+          <label class="unit-label">Единица измерения</label>
+          <input name="unit" type="text" autocomplete="off">
           <div class="edit-actions">
             <button type="submit">Сохранить</button>
             <button type="button" class="cancel-button secondary">Отмена</button>
           </div>
         </form>
+        <button type="button" class="archive-button secondary">В архив</button>
+        <button type="button" class="restore-button secondary" hidden>Восстановить</button>
         <button type="button" class="delete-button danger">Удалить</button>
-        <p class="error" role="alert" hidden></p>
+        <p class="item-error error" role="alert" hidden></p>
+        <div class="execution">
+          <p class="execution-summary"></p>
+          <p class="execution-hint hint" hidden>Назначьте единицу измерения, чтобы внести значение.</p>
+          <div class="execution-actions">
+            <button type="button" class="value-button secondary">Внести значение</button>
+            <button type="button" class="delete-value-button danger" hidden>Удалить значение</button>
+          </div>
+          <form class="value-form" novalidate hidden>
+            <p class="value-date hint"></p>
+            <label>Фактическое значение</label>
+            <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
+            <div class="edit-actions">
+              <button type="submit">Сохранить</button>
+              <button type="button" class="cancel-value-button secondary">Отмена</button>
+            </div>
+          </form>
+          <p class="value-error error" role="alert" hidden></p>
+        </div>
       </li>
     </template>
   </body>

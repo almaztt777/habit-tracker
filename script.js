@@ -1,209 +1,513 @@
 "use strict";
 
 (() => {
-  // Хранение: одна запись позволяет сохранить весь список одной операцией.
-  const habitStorage = {
-    key: "habit-tracker.habits",
+  // Календарные даты хранятся без времени и преобразования в UTC.
+  function today() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  }
 
+  function validDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const [year, month, day] = date.split("-").map(Number);
+    const check = new Date(0);
+    check.setFullYear(year, month - 1, day);
+    return check.getFullYear() === year && check.getMonth() === month - 1 && check.getDate() === day;
+  }
+
+  function displayDate(date) {
+    const [year, month, day] = date.split("-");
+    return `${day}.${month}.${year.slice(-2)}`;
+  }
+
+  function parseDate(text) {
+    const match = /^(\d{2})\.(\d{2})\.(\d{2})$/.exec(text.trim());
+    if (!match) return null;
+    const currentYear = new Date().getFullYear();
+    let year = Math.floor(currentYear / 100) * 100 + Number(match[3]);
+    if (year > currentYear + 50) year -= 100;
+    const date = `${year}-${match[2]}-${match[1]}`;
+    return validDate(date) && date <= today() ? date : null;
+  }
+
+  function parseValue(text) {
+    const normalized = text.trim().replace(",", ".");
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(normalized)) return null;
+    const value = Number(normalized);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  }
+
+  function displayValue(value) {
+    return value.toLocaleString("ru-RU", { useGrouping: false, maximumSignificantDigits: 21 });
+  }
+
+  // Весь список, история и выданные ID сохраняются одной операцией.
+  // Старый ключ читается только при первом переходе на новый формат.
+  const storage = {
+    key: "habit-tracker.data",
+    legacyKey: "habit-tracker.habits",
     load() {
       const stored = localStorage.getItem(this.key);
-      if (stored === null) return [];
-
-      const habits = JSON.parse(stored);
+      const legacy = stored === null;
+      const raw = legacy ? JSON.parse(localStorage.getItem(this.legacyKey) ?? "[]") : JSON.parse(stored);
+      const source = legacy ? raw : raw?.habits;
+      if (!Array.isArray(source) || (!legacy && (raw.version !== 1 || !Array.isArray(raw.usedIds)))) {
+        throw new Error("Некорректные данные");
+      }
       const ids = new Set();
-      if (!Array.isArray(habits) || habits.some((habit) => {
-        if (!habit || typeof habit.id !== "string" || !habit.id ||
-            typeof habit.name !== "string" || !habit.name.trim() || ids.has(habit.id)) {
-          return true;
+      const habits = source.map((habit) => {
+        if (!habit || typeof habit.id !== "string" || !habit.id || ids.has(habit.id) ||
+            typeof habit.name !== "string" || !habit.name.trim() ||
+            (habit.unit !== undefined && typeof habit.unit !== "string") ||
+            (habit.archived !== undefined && typeof habit.archived !== "boolean")) {
+          throw new Error("Некорректная привычка");
         }
         ids.add(habit.id);
-        return false;
-      })) {
-        throw new Error("Некорректные данные привычек");
+        const values = habit.values === undefined ? {} : habit.values;
+        if (!values || typeof values !== "object" || Array.isArray(values) ||
+            Object.entries(values).some(([date, value]) => !validDate(date) ||
+              typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
+          throw new Error("Некорректные значения");
+        }
+        return { id: habit.id, name: habit.name, unit: habit.unit ?? "", archived: habit.archived ?? false, values };
+      });
+      const usedIds = legacy ? [...ids] : raw.usedIds;
+      if (usedIds.some((id) => typeof id !== "string" || !id) ||
+          new Set(usedIds).size !== usedIds.length || [...ids].some((id) => !usedIds.includes(id))) {
+        throw new Error("Некорректные ID");
       }
-      return habits;
+      return { version: 1, habits, usedIds };
     },
-
-    save(habits) {
-      localStorage.setItem(this.key, JSON.stringify(habits));
+    save(data) {
+      localStorage.setItem(this.key, JSON.stringify(data));
     },
   };
 
-  // Данные привычки не зависят от её представления на странице.
-  function createHabit(name, habits) {
+  function createHabit(name, unit, data) {
     let id;
     do {
-      const bytes = crypto.getRandomValues(new Uint8Array(16));
-      id = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-    } while (habits.some((habit) => habit.id === id));
-    return { id, name };
+      id = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+        (byte) => byte.toString(16).padStart(2, "0")).join("");
+    } while (data.usedIds.includes(id));
+    return { id, name, unit, archived: false, values: {} };
   }
 
   const form = document.querySelector("#habit-form");
   const nameInput = document.querySelector("#habit-name");
-  const errorMessage = document.querySelector("#form-error");
+  const unitInput = document.querySelector("#habit-unit");
+  const formError = document.querySelector("#form-error");
+  const loadError = document.querySelector("#load-error");
+  const dateForm = document.querySelector("#date-form");
+  const dateInput = document.querySelector("#execution-date");
+  const calendarToggle = document.querySelector("#calendar-toggle");
+  const calendarPanel = document.querySelector("#calendar-panel");
+  const calendarMonth = document.querySelector("#calendar-month");
+  const calendarDays = document.querySelector("#calendar-days");
+  const calendarPrevious = document.querySelector("#calendar-previous");
+  const calendarNext = document.querySelector("#calendar-next");
+  const dateError = document.querySelector("#date-error");
+  const selectedDateText = document.querySelector("#selected-date");
   const list = document.querySelector("#habit-list");
-  const emptyMessage = document.querySelector("#empty-message");
-  const habitTemplate = document.querySelector("#habit-template");
-  const habitViews = new Map();
+  const archiveList = document.querySelector("#archive-list");
+  const template = document.querySelector("#habit-template");
+  const views = new Map();
+  let data = null;
+  let selectedDate = today();
+  let calendarMonthDate = `${selectedDate.slice(0, 7)}-01`;
   let nextFieldId = 0;
+  dateInput.value = displayDate(selectedDate);
 
-  function createHabitView(habit) {
-    const item = habitTemplate.content.firstElementChild.cloneNode(true);
-    const title = item.querySelector(".habit-name");
-    const editButton = item.querySelector(".edit-button");
-    const editForm = item.querySelector(".edit-form");
-    const input = editForm.querySelector("input");
-    const deleteButton = item.querySelector(".delete-button");
-    const error = item.querySelector(".error");
-    const fieldId = `edit-habit-${++nextFieldId}`;
-    input.id = fieldId;
-    editForm.querySelector("label").htmlFor = fieldId;
-    error.id = `${fieldId}-error`;
-    input.setAttribute("aria-describedby", error.id);
-    deleteButton.setAttribute("aria-describedby", error.id);
-
-    function showItemError(message = "", invalidName = false) {
-      error.textContent = message;
-      error.hidden = !message;
-      if (invalidName) input.setAttribute("aria-invalid", "true");
+  function showError(element, message = "", input = null, invalid = false) {
+    element.textContent = message;
+    element.hidden = !message;
+    if (input) {
+      if (invalid) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
     }
+  }
 
-    function closeEditor() {
+  function save(nextData) {
+    storage.save(nextData);
+    data = nextData;
+    render();
+  }
+
+  function updateHabit(id, transform) {
+    save({ ...data, habits: data.habits.map((habit) => habit.id === id ? transform(habit) : habit) });
+  }
+
+  function createView(habit) {
+    const item = template.content.firstElementChild.cloneNode(true);
+    const find = (selector) => item.querySelector(selector);
+    const title = find(".habit-name");
+    const unit = find(".habit-unit");
+    const editButton = find(".edit-button");
+    const editForm = find(".edit-form");
+    const nameField = editForm.elements.name;
+    const unitField = editForm.elements.unit;
+    const itemError = find(".item-error");
+    const archiveButton = find(".archive-button");
+    const restoreButton = find(".restore-button");
+    const deleteButton = find(".delete-button");
+    const summary = find(".execution-summary");
+    const valueButton = find(".value-button");
+    const deleteValueButton = find(".delete-value-button");
+    const valueForm = find(".value-form");
+    const valueField = valueForm.elements.value;
+    const valueError = find(".value-error");
+    const prefix = `habit-${++nextFieldId}`;
+    let initialName = "";
+    let initialUnit = "";
+    let initialValue = "";
+    const current = () => data.habits.find((entry) => entry.id === habit.id);
+
+    function labelField(field, label, suffix, error) {
+      field.id = `${prefix}-${suffix}`;
+      label.htmlFor = field.id;
+      field.setAttribute("aria-describedby", error.id);
+    }
+    itemError.id = `${prefix}-error`;
+    valueError.id = `${prefix}-value-error`;
+    labelField(nameField, editForm.querySelector("label"), "name", itemError);
+    labelField(unitField, find(".unit-label"), "unit", itemError);
+    labelField(valueField, valueForm.querySelector("label"), "value", valueError);
+    for (const button of [archiveButton, restoreButton, deleteButton]) button.setAttribute("aria-describedby", itemError.id);
+    deleteValueButton.setAttribute("aria-describedby", valueError.id);
+
+    function closeEditor(focus = true) {
       editForm.hidden = true;
       title.hidden = false;
-      editButton.hidden = false;
-      input.value = "";
-      showItemError();
-      editButton.focus();
+      unit.hidden = false;
+      editButton.hidden = current().archived;
+      nameField.value = "";
+      unitField.value = "";
+      showError(itemError, "", nameField);
+      if (focus) editButton.focus();
+    }
+
+    function closeValueEditor(focus = true) {
+      valueForm.hidden = true;
+      valueField.value = "";
+      showError(valueError, "", valueField);
+      refresh();
+      if (focus) valueButton.focus();
+    }
+
+    function valueDirty() {
+      return !valueForm.hidden && valueField.value !== initialValue;
+    }
+
+    function dirty() {
+      return valueDirty() || (!editForm.hidden &&
+        (nameField.value !== initialName || unitField.value !== initialUnit));
+    }
+
+    function refresh() {
+      const entry = current();
+      title.textContent = entry.name;
+      unit.textContent = entry.unit ? `Единица измерения: ${entry.unit}` : "Единица измерения не назначена";
+      editButton.hidden = entry.archived || !editForm.hidden;
+      archiveButton.hidden = entry.archived;
+      restoreButton.hidden = !entry.archived;
+      const value = entry.values[selectedDate];
+      const hasValue = value !== undefined;
+      summary.textContent = hasValue ? `${displayValue(value)}${entry.unit ? ` ${entry.unit}` : ""}` : "Значение не внесено";
+      valueButton.textContent = hasValue ? "Изменить значение" : "Внести значение";
+      valueButton.hidden = entry.archived || !entry.unit || !valueForm.hidden;
+      deleteValueButton.hidden = entry.archived || !hasValue;
+      find(".execution-hint").hidden = entry.archived || Boolean(entry.unit);
+      find(".value-date").textContent = `За ${displayDate(selectedDate)}`;
     }
 
     editButton.addEventListener("click", () => {
-      input.value = habits.find((entry) => entry.id === habit.id).name;
-      title.hidden = true;
-      editButton.hidden = true;
+      const entry = current();
+      initialName = nameField.value = entry.name;
+      initialUnit = unitField.value = entry.unit;
+      title.hidden = unit.hidden = editButton.hidden = true;
       editForm.hidden = false;
-      showItemError();
-      input.focus();
+      showError(itemError, "", nameField);
+      nameField.focus();
     });
 
     editForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      const name = input.value.trim();
+      const name = nameField.value.trim();
+      const nextUnit = unitField.value.trim();
       if (!name) {
-        showItemError("Введите название привычки", true);
-        input.focus();
+        showError(itemError, "Введите название привычки", nameField, true);
+        nameField.focus();
         return;
       }
-      const nextHabits = habits.map((entry) =>
-        entry.id === habit.id ? { ...entry, name } : entry);
+      const entry = current();
+      const replace = nextUnit !== entry.unit && Object.keys(entry.values).length > 0;
+      if (replace && !window.confirm(`Изменить единицу „${entry.unit || "не назначена"}“ на „${nextUnit || "не назначена"}“? Прежняя привычка „${entry.name}“ и вся её история сохранятся в архиве. Будет создана новая привычка с тем же названием и новым ID, без результатов.${valueDirty() ? " Несохранённое значение будет отменено." : ""}`)) return;
       try {
-        saveHabits(nextHabits);
+        if (replace) {
+          const replacement = createHabit(entry.name, nextUnit, data);
+          // Замена занимает прежнее место, архив сохраняет свойства и историю.
+          const habits = data.habits.flatMap((other) => other.id === entry.id ?
+            [replacement, { ...entry, archived: true }] : [other]);
+          save({ ...data, habits, usedIds: [...data.usedIds, replacement.id] });
+          closeEditor(false);
+          closeValueEditor(false);
+          views.get(replacement.id).item.querySelector(".edit-button").focus();
+        } else {
+          updateHabit(entry.id, (other) => ({ ...other, name, unit: nextUnit }));
+          closeEditor();
+          if (!nextUnit) closeValueEditor(false);
+        }
       } catch {
-        showItemError("Не удалось сохранить привычку");
-        return;
+        showError(itemError, "Не удалось сохранить привычку", nameField);
       }
-      closeEditor();
     });
 
-    editForm.querySelector(".cancel-button").addEventListener("click", closeEditor);
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeEditor();
+    find(".cancel-button").addEventListener("click", () => closeEditor());
+    editForm.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { event.preventDefault(); closeEditor(); }
+    });
+
+    valueButton.addEventListener("click", () => {
+      const entry = current();
+      if (entry.archived || !entry.unit) return;
+      const value = entry.values[selectedDate];
+      initialValue = valueField.value = value === undefined ? "" : displayValue(value);
+      valueForm.hidden = false;
+      showError(valueError, "", valueField);
+      refresh();
+      valueField.focus();
+    });
+
+    valueForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const entry = current();
+      if (entry.archived || !entry.unit) return;
+      const value = parseValue(valueField.value);
+      if (value === null) {
+        showError(valueError, "Введите число не меньше нуля", valueField, true);
+        valueField.focus();
+        return;
+      }
+      try {
+        updateHabit(entry.id, (other) => ({ ...other, values: { ...other.values, [selectedDate]: value } }));
+        closeValueEditor();
+      } catch {
+        showError(valueError, "Не удалось сохранить значение", valueField);
+      }
+    });
+    find(".cancel-value-button").addEventListener("click", () => closeValueEditor());
+    valueForm.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { event.preventDefault(); closeValueEditor(); }
+    });
+
+    deleteValueButton.addEventListener("click", () => {
+      const entry = current();
+      const value = entry.values[selectedDate];
+      if (!window.confirm(`Удалить значение привычки „${entry.name}“ за ${displayDate(selectedDate)}: ${displayValue(value)} ${entry.unit}?`)) return;
+      try {
+        updateHabit(entry.id, (other) => {
+          const values = { ...other.values };
+          delete values[selectedDate];
+          return { ...other, values };
+        });
+        closeValueEditor();
+      } catch {
+        showError(valueError, "Не удалось удалить значение");
+      }
+    });
+
+    archiveButton.addEventListener("click", () => {
+      if (dirty() && !window.confirm("Переместить привычку в архив и отменить её несохранённые изменения?")) return;
+      try {
+        updateHabit(habit.id, (entry) => ({ ...entry, archived: true }));
+        closeEditor(false);
+        closeValueEditor(false);
+        restoreButton.focus();
+      } catch {
+        showError(itemError, "Не удалось архивировать привычку");
+      }
+    });
+
+    restoreButton.addEventListener("click", () => {
+      try {
+        const entry = current();
+        save({ ...data, habits: [...data.habits.filter((other) => other.id !== entry.id), { ...entry, archived: false }] });
+        showError(itemError);
+        editButton.focus();
+      } catch {
+        showError(itemError, "Не удалось восстановить привычку");
       }
     });
 
     deleteButton.addEventListener("click", () => {
-      const current = habits.find((entry) => entry.id === habit.id);
-      if (!window.confirm(`Удалить привычку „${current.name}“?`)) return;
-      const position = habits.indexOf(current);
-      const nextHabits = habits.filter((entry) => entry.id !== habit.id);
+      const entry = current();
+      if (!window.confirm(`Удалить привычку „${entry.name}“? Привычка и вся история выполнения будут удалены без возможности восстановления.`)) return;
+      const siblings = data.habits.filter((other) => other.archived === entry.archived);
+      const position = siblings.findIndex((other) => other.id === entry.id);
       try {
-        saveHabits(nextHabits);
+        // Выданные ID остаются после удаления, исключая повторное использование.
+        save({ ...data, habits: data.habits.filter((other) => other.id !== entry.id) });
+        const next = siblings[position + 1] ?? siblings[position - 1];
+        if (next) views.get(next.id).item.querySelector(".delete-button").focus();
+        else nameInput.focus();
       } catch {
-        showItemError("Не удалось удалить привычку");
-        return;
+        showError(itemError, "Не удалось удалить привычку");
       }
-      const nextHabit = habits[position] ?? habits[position - 1];
-      if (nextHabit) habitViews.get(nextHabit.id).item.querySelector(".delete-button").focus();
-      else nameInput.focus();
     });
 
-    return { item, title };
+    return { item, refresh, valueDirty, closeValueEditor };
   }
 
-  function renderHabits(habits) {
-    // Существующие узлы сохраняются вместе с вводом и фокусом других записей.
-    const currentIds = new Set(habits.map((habit) => habit.id));
-    for (const [id, view] of habitViews) {
-      if (!currentIds.has(id)) {
-        view.item.remove();
-        habitViews.delete(id);
-      }
+  function render() {
+    const ids = new Set(data.habits.map((habit) => habit.id));
+    for (const [id, view] of views) {
+      if (!ids.has(id)) { view.item.remove(); views.delete(id); }
     }
-    for (const habit of habits) {
-      let view = habitViews.get(habit.id);
-      if (!view) {
-        view = createHabitView(habit);
-        habitViews.set(habit.id, view);
-        list.append(view.item);
-      }
-      view.title.textContent = habit.name;
+    for (const habit of data.habits) {
+      if (!views.has(habit.id)) views.set(habit.id, createView(habit));
+      views.get(habit.id).refresh();
     }
-    list.hidden = habits.length === 0;
-    emptyMessage.hidden = habits.length > 0;
-  }
-
-  function saveHabits(nextHabits) {
-    habitStorage.save(nextHabits);
-    // Интерфейс и состояние меняются только после успешной записи.
-    habits = nextHabits;
-    renderHabits(habits);
-  }
-
-  function showError(message, invalidName = false) {
-    errorMessage.textContent = message;
-    errorMessage.hidden = !message;
-    if (invalidName) {
-      nameInput.setAttribute("aria-invalid", "true");
-    } else {
-      nameInput.removeAttribute("aria-invalid");
+    for (const [target, archived, empty] of [
+      [list, false, document.querySelector("#empty-message")],
+      [archiveList, true, document.querySelector("#archive-empty")],
+    ]) {
+      const habits = data.habits.filter((habit) => habit.archived === archived);
+      // Сохраняем существующие узлы вместе с вводом и фокусом других форм.
+      habits.forEach((habit, index) => {
+        const node = views.get(habit.id).item;
+        if (target.children[index] !== node) target.insertBefore(node, target.children[index] ?? null);
+      });
+      target.hidden = habits.length === 0;
+      empty.hidden = habits.length > 0;
     }
+    selectedDateText.textContent = `Результаты за ${displayDate(selectedDate)}`;
   }
 
-  let habits = null;
-  try {
-    habits = habitStorage.load();
-    renderHabits(habits);
-  } catch {
-    // При недоступном или повреждённом хранилище не перезаписываем данные.
-    // При отправке формы чтение будет повторено перед попыткой сохранения.
-    showError("Не удалось сохранить привычку");
+  function load() {
+    const loaded = storage.load();
+    data = loaded;
+    showError(loadError);
+    render();
+  }
+
+  try { load(); }
+  catch {
+    showError(loadError, "Не удалось загрузить значения");
+    showError(formError, "Не удалось сохранить привычку");
   }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const name = nameInput.value.trim();
     if (!name) {
-      showError("Введите название привычки", true);
+      showError(formError, "Введите название привычки", nameInput, true);
       nameInput.focus();
       return;
     }
-
-    let nextHabits;
     try {
-      const currentHabits = habits ?? habitStorage.load();
-      nextHabits = [...currentHabits, createHabit(name, currentHabits)];
-      saveHabits(nextHabits);
+      if (!data) load();
+      const habit = createHabit(name, unitInput.value.trim(), data);
+      save({ ...data, habits: [...data.habits, habit], usedIds: [...data.usedIds, habit.id] });
     } catch {
-      showError("Не удалось сохранить привычку");
+      showError(formError, "Не удалось сохранить привычку", nameInput);
       return;
     }
-
-    nameInput.value = "";
-    showError("");
+    form.reset();
+    showError(formError, "", nameInput);
     nameInput.focus();
+  });
+
+  // Оба способа выбора используют одну проверку и одно подтверждение потери ввода.
+  function applyDate(date) {
+    if (!date || !validDate(date) || date > today()) {
+      showError(dateError, "Укажите существующую дату не позднее сегодняшней", dateInput, true);
+      return false;
+    }
+    showError(dateError, "", dateInput);
+    if (date !== selectedDate) {
+      if ([...views.values()].some((view) => view.valueDirty()) &&
+          !window.confirm("Сменить дату и отменить несохранённые значения?")) {
+        dateInput.value = displayDate(selectedDate);
+        renderCalendar();
+        return false;
+      }
+      selectedDate = date;
+      for (const view of views.values()) view.closeValueEditor(false);
+      if (data) render();
+    }
+    dateInput.value = displayDate(selectedDate);
+    calendarMonthDate = `${selectedDate.slice(0, 7)}-01`;
+    renderCalendar();
+    return true;
+  }
+
+  dateForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyDate(parseDate(dateInput.value));
+  });
+
+  // Календарь меняет только месяц просмотра до выбора конкретного дня.
+  function renderCalendar() {
+    const [year, month] = calendarMonthDate.split("-").map(Number);
+    const firstDay = new Date(0);
+    firstDay.setFullYear(year, month - 1, 1);
+    calendarMonth.textContent = firstDay.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+    calendarNext.disabled = calendarMonthDate.slice(0, 7) >= today().slice(0, 7);
+    calendarPrevious.disabled = year === 1 && month === 1;
+    const offset = (firstDay.getDay() + 6) % 7;
+    const lastDay = new Date(0);
+    lastDay.setFullYear(year, month, 0);
+    calendarDays.replaceChildren();
+    for (let index = 0; index < offset; index++) {
+      const spacer = document.createElement("span");
+      spacer.setAttribute("aria-hidden", "true");
+      calendarDays.append(spacer);
+    }
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = day;
+      button.dataset.date = date;
+      button.setAttribute("aria-label", displayDate(date));
+      button.setAttribute("aria-pressed", String(date === selectedDate));
+      if (date === today()) button.setAttribute("aria-current", "date");
+      button.disabled = date > today();
+      calendarDays.append(button);
+    }
+  }
+
+  function closeCalendar() {
+    calendarPanel.hidden = true;
+    calendarToggle.setAttribute("aria-expanded", "false");
+    calendarToggle.focus();
+  }
+
+  calendarToggle.addEventListener("click", () => {
+    if (!calendarPanel.hidden) { closeCalendar(); return; }
+    calendarMonthDate = `${selectedDate.slice(0, 7)}-01`;
+    renderCalendar();
+    calendarPanel.hidden = false;
+    calendarToggle.setAttribute("aria-expanded", "true");
+    calendarDays.querySelector('[aria-pressed="true"]').focus();
+  });
+
+  function moveCalendarMonth(direction) {
+    const [year, month] = calendarMonthDate.split("-").map(Number);
+    const next = new Date(0);
+    next.setFullYear(year, month - 1 + direction, 1);
+    calendarMonthDate = `${String(next.getFullYear()).padStart(4, "0")}-${String(next.getMonth() + 1).padStart(2, "0")}-01`;
+    renderCalendar();
+    if (calendarNext.disabled && direction > 0) calendarPrevious.focus();
+  }
+  calendarPrevious.addEventListener("click", () => moveCalendarMonth(-1));
+  calendarNext.addEventListener("click", () => moveCalendarMonth(1));
+  calendarDays.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-date]");
+    if (!button || button.disabled) return;
+    applyDate(button.dataset.date);
+    closeCalendar();
+  });
+  calendarPanel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { event.preventDefault(); closeCalendar(); }
   });
 })();
