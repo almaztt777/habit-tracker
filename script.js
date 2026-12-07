@@ -12,21 +12,18 @@
     const [year, month, day] = date.split("-").map(Number);
     const check = new Date(0);
     check.setFullYear(year, month - 1, day);
-    return check.getFullYear() === year && check.getMonth() === month - 1 && check.getDate() === day;
+    return year >= 1 && check.getFullYear() === year && check.getMonth() === month - 1 && check.getDate() === day;
   }
 
   function displayDate(date) {
     const [year, month, day] = date.split("-");
-    return `${day}.${month}.${year.slice(-2)}`;
+    return `${day}.${month}.${year}`;
   }
 
   function parseDate(text) {
-    const match = /^(\d{2})\.(\d{2})\.(\d{2})$/.exec(text.trim());
+    const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(text.trim());
     if (!match) return null;
-    const currentYear = new Date().getFullYear();
-    let year = Math.floor(currentYear / 100) * 100 + Number(match[3]);
-    if (year > currentYear + 50) year -= 100;
-    const date = `${year}-${match[2]}-${match[1]}`;
+    const date = `${match[3]}-${match[2]}-${match[1]}`;
     return validDate(date) && date <= today() ? date : null;
   }
 
@@ -42,14 +39,15 @@
   }
 
   // Весь список, история и выданные ID сохраняются одной операцией.
-  // Старый ключ читается только при первом переходе на новый формат.
+  // Существующий новый ключ всегда приоритетен, даже пустой или повреждённый.
   const storage = {
     key: "habit-tracker.data",
     legacyKey: "habit-tracker.habits",
     load() {
       const stored = localStorage.getItem(this.key);
       const legacy = stored === null;
-      const raw = legacy ? JSON.parse(localStorage.getItem(this.legacyKey) ?? "[]") : JSON.parse(stored);
+      const legacyStored = legacy ? localStorage.getItem(this.legacyKey) : null;
+      const raw = legacy ? JSON.parse(legacyStored ?? "[]") : JSON.parse(stored);
       const source = legacy ? raw : raw?.habits;
       if (!Array.isArray(source) || (!legacy && (raw.version !== 1 || !Array.isArray(raw.usedIds)))) {
         throw new Error("Некорректные данные");
@@ -76,10 +74,22 @@
           new Set(usedIds).size !== usedIds.length || [...ids].some((id) => !usedIds.includes(id))) {
         throw new Error("Некорректные ID");
       }
-      return { version: 1, habits, usedIds };
+      const loaded = { version: 1, habits, usedIds };
+      if (legacy && legacyStored !== null) {
+        // Ошибка записи сохраняет старый ключ и не выдаёт неперенесённые данные интерфейсу.
+        this.save(loaded);
+      } else if (!legacy) {
+        this.removeLegacy();
+      }
+      return loaded;
     },
     save(data) {
       localStorage.setItem(this.key, JSON.stringify(data));
+      this.removeLegacy();
+    },
+    removeLegacy() {
+      // Ошибка очистки не отменяет выполненную запись; повторим при загрузке/сохранении.
+      try { localStorage.removeItem(this.legacyKey); } catch {}
     },
   };
 
@@ -240,10 +250,10 @@
       }
       const entry = current();
       const replace = nextUnit !== entry.unit && Object.keys(entry.values).length > 0;
-      if (replace && !window.confirm(`Изменить единицу „${entry.unit || "не назначена"}“ на „${nextUnit || "не назначена"}“? Прежняя привычка „${entry.name}“ и вся её история сохранятся в архиве. Будет создана новая привычка с тем же названием и новым ID, без результатов.${valueDirty() ? " Несохранённое значение будет отменено." : ""}`)) return;
+      if (replace && !window.confirm(`Изменить единицу „${entry.unit || "не назначена"}“ на „${nextUnit || "не назначена"}“? Прежняя привычка „${entry.name}“ и вся её история сохранятся в архиве. Будет создана новая привычка „${name}“ с новым ID, без результатов.${valueDirty() ? " Несохранённое значение будет отменено." : ""}`)) return;
       try {
         if (replace) {
-          const replacement = createHabit(entry.name, nextUnit, data);
+          const replacement = createHabit(name, nextUnit, data);
           // Замена занимает прежнее место, архив сохраняет свойства и историю.
           const habits = data.habits.flatMap((other) => other.id === entry.id ?
             [replacement, { ...entry, archived: true }] : [other]);
