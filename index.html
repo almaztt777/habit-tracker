@@ -89,7 +89,14 @@
           <p class="goal-hint hint" hidden>Назначьте единицу измерения, чтобы задать цель</p>
           <button type="button" class="goal-button secondary">Задать цель</button>
           <form class="goal-form" novalidate hidden>
-            <p class="hint">Разовая цель</p>
+            <div class="goal-field">
+              <label class="goal-mode-label">Режим</label>
+              <select name="mode">
+                <option value="once">Разовая цель</option>
+                <option value="repeat">Повторять до отмены</option>
+              </select>
+            </div>
+            <p class="goal-repeat-rule hint" aria-live="polite"></p>
             <p class="goal-edit-warning hint" hidden>Изменение цели пересчитает результаты за весь её период.</p>
             <div class="goal-field">
               <label class="goal-kind-label">Вид цели</label>
@@ -192,6 +199,16 @@
         <p class="goal-summary"></p>
         <p class="goal-dates hint"></p>
         <p class="goal-details hint"></p>
+        <div class="goal-series" hidden>
+          <p class="series-status hint"></p>
+          <p class="series-period hint" aria-live="polite"></p>
+          <div class="edit-actions">
+            <button type="button" class="series-previous secondary">Предыдущий период</button>
+            <button type="button" class="series-next secondary">Следующий период</button>
+          </div>
+          <p class="series-limit hint" hidden>Продолжение серии невозможно: следующий полный период выходит за пределы 9999 года.</p>
+          <button type="button" class="stop-series-button secondary">Прекратить повторение</button>
+        </div>
         <div class="edit-actions goal-actions">
           <button type="button" class="edit-goal-button secondary">Изменить цель</button>
           <button type="button" class="delete-goal-button danger">Удалить цель</button>
