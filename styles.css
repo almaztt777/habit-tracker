@@ -49,10 +49,10 @@ label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; 
 
 .form-row { display: flex; align-items: stretch; gap: 12px; }
 
-input, button { min-height: 48px; border-radius: 12px; font: inherit; }
+input, select, button { min-height: 48px; border-radius: 12px; font: inherit; }
 button { min-width: 44px; }
 
-input {
+input, select {
   width: 100%;
   min-width: 0;
   padding: 12px 14px;
@@ -62,7 +62,7 @@ input {
 }
 
 input::placeholder { color: #737782; }
-input[aria-invalid="true"] { border-color: #b42332; }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #b42332; }
 
 button {
   flex-shrink: 0;
@@ -76,7 +76,7 @@ button {
 
 button:hover { background: #0058bc; }
 button:active { background: #004ba1; }
-input:focus-visible, button:focus-visible { outline: 3px solid #007aff; outline-offset: 3px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #007aff; outline-offset: 3px; }
 
 .error { margin: 12px 0 0; color: #b42332; font-size: 14px; line-height: 1.5; }
 .habits-section { margin-top: 36px; }
@@ -93,7 +93,7 @@ input:focus-visible, button:focus-visible { outline: 3px solid #007aff; outline-
 
 .habit-list { margin: 0; padding: 0; list-style: none; }
 
-.habit-list li {
+.habit-list > li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -148,6 +148,14 @@ input + label { margin-top: 16px; }
 .value-form { margin-top: 12px; }
 .value-date { margin: 0 0 12px; }
 .execution .error { margin-top: 12px; }
+.goals { flex: 1 0 100%; min-width: 0; border-top: 1px solid #e7e7ec; padding-top: 16px; }
+.goals h3 { margin: 0 0 12px; font-size: 16px; }
+.goal-list { margin: 0 0 16px; padding: 0; list-style: none; }
+.goal-list li + li { border-top: 1px solid #e7e7ec; margin-top: 12px; padding-top: 12px; }
+.goal-list p { margin: 4px 0; overflow-wrap: anywhere; }
+.goal-field { margin-top: 16px; min-width: 0; }
+.goal-form .error { margin-top: 12px; }
+.goal-unit { margin: 0 0 10px; }
 button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 button:disabled { opacity: .55; cursor: default; }
 
@@ -157,5 +165,6 @@ button:disabled { opacity: .55; cursor: default; }
   .app { padding: 36px 20px; }
   .card { padding: 22px 20px; }
   .form-row { flex-direction: column; }
-  .habit-list li { padding: 18px 20px; }
+  .habit-list > li { padding: 18px 20px; }
+  .goals .calendar-panel { width: min(336px, calc(100% + 40px)); margin-left: -20px; }
 }

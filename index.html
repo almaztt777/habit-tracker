@@ -82,6 +82,72 @@
         <button type="button" class="restore-button secondary" hidden>Восстановить</button>
         <button type="button" class="delete-button danger">Удалить</button>
         <p class="item-error error" role="alert" hidden></p>
+        <section class="goals" aria-label="Цели привычки">
+          <h3>Цели</h3>
+          <p class="goals-empty hint">Цели не заданы</p>
+          <ul class="goal-list" hidden></ul>
+          <p class="goal-hint hint" hidden>Назначьте единицу измерения, чтобы задать цель</p>
+          <button type="button" class="goal-button secondary">Задать цель</button>
+          <form class="goal-form" novalidate hidden>
+            <p class="hint">Разовая цель</p>
+            <div class="goal-field">
+              <label class="goal-kind-label">Вид цели</label>
+              <select name="kind">
+                <option value="total">Общая сумма за период</option>
+                <option value="daily">Ежедневная норма</option>
+              </select>
+            </div>
+            <div class="goal-field">
+              <label class="goal-condition-label">Условие</label>
+              <select name="condition">
+                <option value="atLeast">Не меньше</option>
+                <option value="atMost">Не больше</option>
+              </select>
+            </div>
+            <div class="goal-field">
+              <label class="goal-period-label">Период</label>
+              <select name="period">
+                <option value="custom">Произвольный диапазон</option>
+                <option value="day">День</option>
+                <option value="week">Неделя</option>
+                <option value="month">Месяц</option>
+                <option value="quarter">Квартал</option>
+                <option value="year">Год</option>
+              </select>
+            </div>
+            <div class="goal-field goal-start">
+              <label class="goal-start-label">Начало периода</label>
+              <div class="form-row">
+                <input name="start" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required>
+                <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
+              </div>
+              <div class="goal-calendar-host"></div>
+              <p class="goal-start-error error" role="alert" hidden></p>
+            </div>
+            <div class="goal-field goal-end">
+              <label class="goal-end-label">Конец периода</label>
+              <div class="form-row">
+                <input name="end" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required>
+                <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
+              </div>
+              <div class="goal-calendar-host"></div>
+              <p class="goal-end-error error" role="alert" hidden></p>
+            </div>
+            <p class="goal-bounds hint" aria-live="polite"></p>
+            <p class="goal-schedule hint" hidden>Каждый день</p>
+            <div class="goal-field">
+              <label class="goal-value-label">План за период</label>
+              <p class="goal-unit hint"></p>
+              <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
+              <p class="goal-value-error error" role="alert" hidden></p>
+            </div>
+            <p class="goal-error error" role="alert" hidden></p>
+            <div class="edit-actions">
+              <button type="submit">Сохранить</button>
+              <button type="button" class="cancel-goal-button secondary">Отмена</button>
+            </div>
+          </form>
+        </section>
         <div class="execution">
           <p class="execution-summary"></p>
           <p class="execution-hint hint" hidden>Назначьте единицу измерения, чтобы внести значение.</p>
@@ -101,6 +167,26 @@
           <p class="value-error error" role="alert" hidden></p>
         </div>
       </li>
+    </template>
+    <template id="goal-template">
+      <li>
+        <p class="goal-summary"></p>
+        <p class="goal-dates hint"></p>
+        <p class="goal-details hint"></p>
+      </li>
+    </template>
+    <template id="goal-calendar-template">
+      <div class="calendar-panel" role="group" hidden>
+        <div class="calendar-header">
+          <button type="button" class="calendar-previous secondary" aria-label="Предыдущий месяц">‹</button>
+          <p class="calendar-month" aria-live="polite"></p>
+          <button type="button" class="calendar-next secondary" aria-label="Следующий месяц">›</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+        </div>
+        <div class="calendar-days" role="group"></div>
+      </div>
     </template>
   </body>
 </html>
