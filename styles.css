@@ -156,6 +156,10 @@ input + label { margin-top: 16px; }
 .goal-field { margin-top: 16px; min-width: 0; }
 .goal-form .error { margin-top: 12px; }
 .goal-unit { margin: 0 0 10px; }
+.goal-weekdays { min-width: 0; margin: 12px 0 0; padding: 12px; border: 1px solid #d4d5dc; border-radius: 12px; }
+.goal-weekdays legend { font-size: 14px; font-weight: 600; }
+.goal-weekdays label { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; }
+.goal-weekdays input { width: 44px; min-width: 44px; height: 44px; margin: 0; accent-color: #0068dc; }
 button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 button:disabled { opacity: .55; cursor: default; }
 

@@ -90,6 +90,7 @@
           <button type="button" class="goal-button secondary">Задать цель</button>
           <form class="goal-form" novalidate hidden>
             <p class="hint">Разовая цель</p>
+            <p class="goal-edit-warning hint" hidden>Изменение цели пересчитает результаты за весь её период.</p>
             <div class="goal-field">
               <label class="goal-kind-label">Вид цели</label>
               <select name="kind">
@@ -134,7 +135,24 @@
               <p class="goal-end-error error" role="alert" hidden></p>
             </div>
             <p class="goal-bounds hint" aria-live="polite"></p>
-            <p class="goal-schedule hint" hidden>Каждый день</p>
+            <div class="goal-schedule goal-field" hidden>
+              <label class="goal-schedule-label">Расписание</label>
+              <select name="schedule">
+                <option value="everyDay">Каждый день</option>
+                <option value="weekdays">Выбранные дни недели</option>
+              </select>
+              <fieldset class="goal-weekdays" hidden>
+                <legend>Дни недели</legend>
+                <label><input type="checkbox" name="days" value="1">Понедельник</label>
+                <label><input type="checkbox" name="days" value="2">Вторник</label>
+                <label><input type="checkbox" name="days" value="3">Среда</label>
+                <label><input type="checkbox" name="days" value="4">Четверг</label>
+                <label><input type="checkbox" name="days" value="5">Пятница</label>
+                <label><input type="checkbox" name="days" value="6">Суббота</label>
+                <label><input type="checkbox" name="days" value="7">Воскресенье</label>
+              </fieldset>
+              <p class="goal-schedule-error error" role="alert" hidden></p>
+            </div>
             <div class="goal-field">
               <label class="goal-value-label">План за период</label>
               <p class="goal-unit hint"></p>
@@ -147,6 +165,7 @@
               <button type="button" class="cancel-goal-button secondary">Отмена</button>
             </div>
           </form>
+          <p class="goal-action-error error" role="alert" hidden></p>
         </section>
         <div class="execution">
           <p class="execution-summary"></p>
@@ -173,6 +192,10 @@
         <p class="goal-summary"></p>
         <p class="goal-dates hint"></p>
         <p class="goal-details hint"></p>
+        <div class="edit-actions goal-actions">
+          <button type="button" class="edit-goal-button secondary">Изменить цель</button>
+          <button type="button" class="delete-goal-button danger">Удалить цель</button>
+        </div>
       </li>
     </template>
     <template id="goal-calendar-template">
