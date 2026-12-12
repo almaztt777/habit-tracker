@@ -121,7 +121,7 @@
       if (Object.hasOwn(goal, "revisions")) {
         if (goal.mode !== "repeat" || !Array.isArray(goal.revisions) || !goal.revisions.length ||
             goal.revisions.some((rule) => !rule || Object.hasOwn(rule, "revisions") || rule.mode !== "repeat")) {
-          throw new Error("Некорректная история серии");
+          throw new Error("Некорректная история повторяющейся цели");
         }
         validateGoals(goal.revisions, unit);
         if (goal.revisions.some((rule, index) => rule.start < goal.start ||
@@ -387,7 +387,7 @@
     save({ ...data, habits: data.habits.map((habit) => habit.id === id ? transform(habit) : habit) });
   }
 
-  function createGoalCalendar(container, input, id, onSelect) {
+  function createGoalCalendar(container, input, id, onSelect, isWeek = () => false) {
     const panel = document.querySelector("#goal-calendar-template").content.firstElementChild.cloneNode(true);
     const toggle = container.querySelector(".goal-calendar-toggle");
     const monthText = panel.querySelector(".calendar-month");
@@ -419,6 +419,26 @@
       last.setFullYear(year, month + 1, 0);
       const selected = parseDate(input.value, true);
       days.replaceChildren();
+      days.classList.toggle("week-picker", isWeek());
+      panel.querySelector(".calendar-weekdays").hidden = isWeek();
+      if (isWeek()) {
+        const cursor = calendarDate(monthDate);
+        cursor.setDate(cursor.getDate() - (cursor.getDay() + 6) % 7);
+        while (cursor <= last) {
+          const key = dateKey(cursor);
+          const bounds = periodBounds(key, "week");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.disabled = !bounds;
+          button.dataset.date = key;
+          button.textContent = bounds ? `${displayDate(bounds.start)}–${displayDate(bounds.end)}` :
+            "Полная неделя выходит за пределы 0001–9999 годов";
+          button.setAttribute("aria-pressed", String(Boolean(bounds && bounds.start === selected)));
+          days.append(button);
+          cursor.setDate(cursor.getDate() + 7);
+        }
+        return;
+      }
       for (let index = 0; index < (first.getDay() + 6) % 7; index++) {
         const spacer = document.createElement("span");
         spacer.setAttribute("aria-hidden", "true");
@@ -476,9 +496,48 @@
     return { close, sync };
   }
 
+  const goalsDialog = document.querySelector("#goals-dialog");
+  let dialogOwner = null;
+  document.querySelector("#close-goals-dialog").addEventListener("click", () => dialogOwner?.close());
+  goalsDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    dialogOwner?.escape();
+  });
+  function closeVisibleGoalCalendar(root) {
+    const panel = root.querySelector(".calendar-panel:not([hidden])");
+    if (!panel) return false;
+    root.querySelector(`[aria-controls="${panel.id}"]`)?.click();
+    return true;
+  }
+  goalsDialog.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") {
+      const fields = [...goalsDialog.querySelectorAll('button, input, select, [tabindex]:not([tabindex="-1"])')]
+        .filter((field) => !field.disabled && field.getClientRects().length);
+      const first = fields[0];
+      const last = fields.at(-1);
+      if ((!event.shiftKey && document.activeElement === last) ||
+          (event.shiftKey && document.activeElement === first)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+    if (event.key === "Escape" && !event.defaultPrevented) {
+      event.preventDefault();
+      if (!closeVisibleGoalCalendar(goalsDialog)) dialogOwner?.escape();
+    }
+  });
+
   function createView(habit) {
     const item = template.content.firstElementChild.cloneNode(true);
-    const find = (selector) => item.querySelector(selector);
+    const goalsRoot = item.querySelector(".goals");
+    const find = (selector) => item.querySelector(selector) ?? goalsRoot.querySelector(selector);
+    const goalsBrowser = find(".goals-browser");
+    const allGoalsButton = find(".all-goals-button");
+    const editCurrentGoalButton = find(".edit-current-goal-button");
+    const dialogAddGoal = find(".dialog-add-goal");
+    let editorInDialog = false;
+    let dialogOpen = false;
+    let dialogScroll = 0;
     const title = find(".habit-name");
     const unit = find(".habit-unit");
     const editButton = find(".edit-button");
@@ -516,11 +575,12 @@
     let goalOpener = goalButton;
     let shownGoals = null;
     let shownGoalUnit = null;
+    let shownGoalArchived = null;
     const seriesPositions = new Map();
     let previousScope = "current";
     const scopeDrafts = new Map();
     const scopeInitials = new Map();
-    const draftFields = ["kind", "condition", "period", "mode", "start", "end", "value", "schedule"];
+    const draftFields = ["kind", "condition", "period", "mode", "start", "end", "value", "schedule", "month", "quarter", "year"];
     const current = () => data.habits.find((entry) => entry.id === habit.id);
 
     function labelField(field, label, suffix, error) {
@@ -555,7 +615,31 @@
     goalFields.end.setAttribute("aria-describedby", `${goalEndError.id} ${goalBoundsText.id} ${goalError.id}`);
     find(".goal-unit").id = `${prefix}-goal-unit`;
     goalFields.value.setAttribute("aria-describedby", `${goalValueError.id} ${prefix}-goal-unit ${goalError.id}`);
-    const startCalendar = createGoalCalendar(find(".goal-start"), goalFields.start, `${prefix}-goal-start-calendar`, updateGoalForm);
+    const startCalendar = createGoalCalendar(find(".goal-start"), goalFields.start, `${prefix}-goal-start-calendar`, updateGoalForm,
+      () => goalFields.period.value === "week");
+    const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+    monthNames.forEach((name, index) => goalFields.month.add(new Option(name, String(index + 1))));
+    for (const name of ["month", "quarter", "year"]) labelField(goalFields[name], find(`.goal-${name}-label`), `goal-${name}`, goalStartError);
+    let selectedPeriod = goalFields.period.value;
+    const periodDrafts = new Map();
+    const periodInitials = new Map();
+    const scopePeriodDrafts = new Map();
+    function periodDraft() {
+      return Object.fromEntries(["start", "end", "month", "quarter", "year"].map((key) => [key, goalFields[key].value]));
+    }
+    function syncPeriodFields() {
+      const date = parseDate(goalFields.start.value, true);
+      if (date) {
+        goalFields.year.value = date.slice(0, 4);
+        goalFields.month.value = String(Number(date.slice(5, 7)));
+        goalFields.quarter.value = String(Math.floor((Number(date.slice(5, 7)) - 1) / 3) * 3 + 1);
+      }
+      selectedPeriod = goalFields.period.value;
+    }
+    function focusPeriod() {
+      (goalFields.period.value === "month" ? goalFields.month : goalFields.period.value === "quarter" ?
+        goalFields.quarter : goalFields.period.value === "year" ? goalFields.year : goalFields.start).focus();
+    }
     const endCalendar = createGoalCalendar(find(".goal-end"), goalFields.end, `${prefix}-goal-end-calendar`, updateGoalForm);
 
     function readGoalDraft() {
@@ -575,6 +659,7 @@
       goalFields.value.value = displayValue(source.value);
       goalFields.schedule.value = source.schedule?.mode ?? "everyDay";
       for (const field of dayFields) field.checked = source.schedule?.days.includes(Number(field.value)) ?? false;
+      syncPeriodFields();
     }
 
     function goalDraft() {
@@ -583,6 +668,10 @@
 
     function goalDirty() {
       if (goalForm.hidden) return false;
+      const variantsDirty = (drafts, initials) => [...drafts].some(([period, draft]) =>
+        JSON.stringify(draft) !== initials.get(period));
+      if (variantsDirty(periodDrafts, periodInitials) || [...scopePeriodDrafts].some(([scope, state]) =>
+        scope !== goalFields.scope.value && variantsDirty(state.drafts, state.initials))) return true;
       if (!scopeInitials.size) return goalDraft() !== initialGoal;
       return goalDraft() !== scopeInitials.get(goalFields.scope.value) ||
         [...scopeDrafts].some(([scope, draft]) => scope !== goalFields.scope.value &&
@@ -619,12 +708,25 @@
     function clearGoalErrors() {
       for (const [error, input] of [[goalStartError, goalFields.start], [goalEndError, goalFields.end],
         [goalValueError, goalFields.value], [goalScheduleError, goalFields.schedule], [goalError, null]]) showError(error, "", input);
-      for (const field of dayFields) field.removeAttribute("aria-invalid");
+      for (const field of [...dayFields, goalFields.month, goalFields.quarter, goalFields.year]) field.removeAttribute("aria-invalid");
+    }
+
+    function goalStart() {
+      const period = goalFields.period.value;
+      if (["month", "quarter", "year"].includes(period)) {
+        const year = goalFields.year.value.trim();
+        if (!/^\d{4}$/.test(year)) return null;
+        const month = period === "month" ? goalFields.month.value : period === "quarter" ? goalFields.quarter.value : "1";
+        const date = `${year}-${month.padStart(2, "0")}-01`;
+        return validDate(date) ? date : null;
+      }
+      return parseDate(goalFields.start.value, true);
     }
 
     function goalBounds() {
-      const start = parseDate(goalFields.start.value, true);
+      const start = goalStart();
       if (!start) return null;
+      if (goalFields.period.value === "week" && calendarDate(start).getDay() !== 1) return null;
       if (goalFields.period.value !== "custom") return periodBounds(start, goalFields.period.value);
       const end = parseDate(goalFields.end.value, true);
       return end && end >= start ? { start, end } : null;
@@ -644,7 +746,16 @@
       const daily = goalFields.kind.value === "daily";
       find(".goal-end").hidden = !custom;
       if (!custom) endCalendar.close();
-      find(".goal-start-label").textContent = custom ? "Начало периода" : "Дата внутри периода";
+      const period = goalFields.period.value;
+      find(".goal-start").hidden = ["month", "quarter", "year"].includes(period);
+      if (find(".goal-start").hidden) startCalendar.close();
+      find(".goal-month-choice").hidden = period !== "month";
+      find(".goal-quarter-choice").hidden = period !== "quarter";
+      find(".goal-year-choice").hidden = !["month", "quarter", "year"].includes(period);
+      find(".goal-start-label").textContent = custom ? "С" : period === "week" ? "Начало недели, понедельник" : "Дата";
+      find(".goal-end-label").textContent = "По";
+      find(".goal-form-heading").textContent = editingGoalId ? "Изменить цель" : "Новая цель";
+      find(".goal-form-habit").textContent = `${current().name} · ${current().unit}`;
       find(".goal-value-label").textContent = daily ? "Норма на день" : "План за период";
       find(".goal-schedule").hidden = !daily;
       find(".goal-weekdays").hidden = !daily || goalFields.schedule.value !== "weekdays";
@@ -655,8 +766,14 @@
       find(".goal-scope").hidden = !series;
       goalFields.mode.disabled = Boolean(series && original.stoppedAt);
       const target = series ? seriesEditTarget(original) : null;
-      goalFields.scope.options[0].disabled = Boolean(series && !target.hasCurrent);
-      goalFields.scope.options[1].disabled = Boolean(series && !seriesPeriod(original, seriesIndex(original, today()) + 1));
+      const nextPeriod = series ? seriesPeriod(original, seriesIndex(original, today()) + 1) : null;
+      goalFields.scope.options[0].hidden = goalFields.scope.options[0].disabled = Boolean(series && !target.hasCurrent);
+      goalFields.scope.options[1].hidden = goalFields.scope.options[1].disabled = Boolean(series && !nextPeriod);
+      if (series) {
+        const currentPeriod = seriesPeriod(original, seriesIndex(original, today()));
+        goalFields.scope.options[0].textContent = `${original.stoppedAt || !nextPeriod ? "Только текущий период" : "Текущий и последующие периоды"}${currentPeriod ? ` — с ${displayDate(currentPeriod.start)}` : ""}`;
+        goalFields.scope.options[1].textContent = `${target.hasCurrent ? "Только последующие периоды" : "Будущие периоды"}${nextPeriod ? ` — с ${displayDate(nextPeriod.start)}` : ""}`;
+      }
       find(".goal-edit-warning").hidden = !original || (series && !target.changesCurrent);
       find(".goal-edit-warning").textContent = series ?
         "Изменение текущего периода пересчитает его результаты. Прошедшие периоды не изменятся" :
@@ -666,9 +783,9 @@
       find(".goal-application").textContent = series ?
         goalFields.mode.value === "once" && !original.stoppedAt ?
           "Повторение прекратится: текущий период сохранит полные границы и план, все последующие отменятся. История и факты сохранятся." :
-          `${target.hasCurrent ? "" : "Текущего периода нет. "}Изменения относятся к ${target.changesCurrent ? "текущему и последующим" : "будущим"} периодам${bounds ? ` с ${displayDate(bounds.start)}` : ""}. Прошедшие планы сохранятся.` :
+          `${target.hasCurrent ? "" : "Текущего периода нет. "}Изменения относятся ${target.changesCurrent && (original.stoppedAt || !nextPeriod) ? "только к текущему периоду" : target.changesCurrent ? "к текущему и последующим периодам" : "к будущим периодам"}${bounds ? ` с ${displayDate(bounds.start)}` : ""}. Прошедшие планы сохранятся.` :
         original && goalFields.mode.value === "repeat" ?
-          "Исходный период сохраняет границы и план и становится первым периодом серии. Повторение продолжится после него." : "";
+          "Исходный период сохраняет границы и план и становится первым периодом повторяющейся цели. Повторение продолжится после него." : "";
       if (series && bounds && goalFields.mode.value === "repeat") {
         const candidate = { ...bounds, kind: goalFields.kind.value, condition: goalFields.condition.value,
           period: goalFields.period.value, mode: goalFields.mode.value, value: parseValue(goalFields.value.value) };
@@ -681,6 +798,14 @@
         custom ? (bounds ? `Повтор каждые ${calendarDaysBetween(bounds.start, bounds.end) + 1} календарных дней без промежутков. План одинаков в каждом периоде.` :
           "Диапазон повторяется блоками одинаковой продолжительности без промежутков.") :
           "Календарный период повторяется с одинаковым планом. Остаток и превышение не переносятся.";
+      if (goalFields.mode.value === "repeat") {
+        const next = bounds ? rawPeriod({ ...bounds, period: goalFields.period.value }, 1) : null;
+        if (original?.stoppedAt) find(".goal-repeat-rule").textContent =
+          `Повторение прекращено ${displayDate(original.stoppedAt)}. Изменение сохранённого периода не возобновляет повторение.`;
+        else if (bounds) find(".goal-repeat-rule").textContent += next ?
+          ` Следующий период: ${displayDate(next.start)}–${displayDate(next.end)}.` :
+          " Следующего полного периода нет: он выходит за пределы 9999 года.";
+      }
       for (const field of [goalFields.start, goalFields.end]) {
         field.closest(".goal-field").querySelector(".goal-calendar-toggle")
           .setAttribute("aria-label", `Календарь: ${field.labels[0].textContent}`);
@@ -690,109 +815,208 @@
     function closeGoalEditor(focus = true) {
       const returnGoalId = editingGoalId;
       goalForm.hidden = true;
+      goalsBrowser.hidden = false;
+      goalsRoot.hidden = !dialogOpen;
       editingGoalId = null;
       startCalendar.close();
       endCalendar.close();
       goalForm.reset();
       clearGoalErrors();
       refresh();
+      if (editorInDialog) goalsDialog.scrollTop = dialogScroll;
       if (focus) {
-        const row = [...goalList.children].find((node) => node.dataset.goalId === returnGoalId);
-        (goalOpener.isConnected ? goalOpener : row?.querySelector(".edit-goal-button") ?? goalButton).focus();
+        const row = [...goalList.querySelectorAll("li[data-goal-id]")].find((node) => node.dataset.goalId === returnGoalId &&
+          (goalOpener.closest("li[data-index]")?.dataset.index === node.dataset.index));
+        (goalOpener.isConnected && goalOpener.getClientRects().length ? goalOpener :
+          row?.querySelector(".edit-goal-button:not([hidden])") ?? (dialogOpen ? dialogAddGoal : goalButton)).focus();
       }
     }
 
+    function closeGoalsDialog() {
+      if (!goalForm.hidden && goalDirty() && !window.confirm("Закрыть окно и отменить несохранённые изменения цели?")) return;
+      if (!goalForm.hidden) closeGoalEditor(false);
+      goalsDialog.close();
+      dialogOpen = false;
+      dialogOwner = null;
+      item.append(goalsRoot);
+      goalsRoot.hidden = true;
+      allGoalsButton.focus();
+    }
+
+    allGoalsButton.addEventListener("click", () => {
+      if (!goalForm.hidden) { focusPeriod(); return; }
+      dialogOpen = true;
+      goalsRoot.hidden = false;
+      goalsBrowser.hidden = false;
+      document.querySelector("#goals-dialog-title").textContent = `Цели привычки „${current().name}“`;
+      document.querySelector("#goals-dialog-body").append(goalsRoot);
+      dialogOwner = { close: closeGoalsDialog, escape: () => {
+        if (!goalForm.hidden) closeGoalEditor();
+        else closeGoalsDialog();
+      } };
+      shownGoals = null;
+      refreshGoals(current());
+      goalsDialog.showModal();
+      document.querySelector("#close-goals-dialog").focus();
+    });
+    dialogAddGoal.addEventListener("click", () => openGoalEditor(null, dialogAddGoal));
+    editCurrentGoalButton.addEventListener("click", () => {
+      const goal = current().goals.find((entry) => goalAtDate([entry], selectedDate));
+      if (goal) openGoalEditor(goal, editCurrentGoalButton);
+    });
+
     function refreshGoals(entry) {
-      goalButton.hidden = entry.archived || !entry.unit.trim() || !goalForm.hidden;
+      goalButton.hidden = entry.archived || !entry.unit.trim();
+      dialogAddGoal.hidden = entry.archived || !entry.unit.trim();
+      find(".goals-unit").textContent = entry.unit ? `Единица измерения: ${entry.unit}` : "Единица измерения не назначена";
       find(".goals-empty").hidden = entry.goals.length > 0;
       goalList.hidden = entry.goals.length === 0;
       if (!goalForm.hidden) updateGoalForm();
-      for (const button of goalList.querySelectorAll("button")) {
-        button.disabled = !goalForm.hidden;
+      if (shownGoals === entry.goals && shownGoalUnit === entry.unit && shownGoalArchived === entry.archived) return;
+      goalList.replaceChildren();
+      const groups = new Map();
+      for (const name of ["Текущие", "Будущие", "Завершённые"]) {
+        const group = document.createElement("li");
+        const heading = document.createElement("h3");
+        heading.textContent = name;
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.textContent = "Нет целей";
+        const rows = document.createElement("ul");
+        rows.className = "goal-list";
+        group.append(heading, empty, rows);
+        groups.set(name, { group, empty, rows, entries: [] });
       }
-      for (const row of goalList.children) {
-        const goal = entry.goals.find((other) => other.id === row.dataset.goalId);
-        if (!goal) continue;
-        row.querySelector(".goal-actions").hidden = entry.archived;
-        row.querySelector(".stop-series-button").hidden = entry.archived || goal.mode !== "repeat" || Boolean(goal.stoppedAt);
-        if (goal.mode === "repeat") refreshSeries(row, goal);
-      }
-      if (shownGoals === entry.goals && shownGoalUnit === entry.unit) return;
-      const items = [...entry.goals].sort((a, b) => a.start.localeCompare(b.start)).map((goal) => {
-        const row = document.querySelector("#goal-template").content.firstElementChild.cloneNode(true);
-        row.dataset.goalId = goal.id;
-        row.querySelector(".goal-summary").textContent = `${goalKinds[goal.kind]}: ${goalConditions[goal.condition].toLowerCase()} ${displayValue(goal.value)} ${entry.unit}${goal.kind === "daily" ? " в день" : ""}`;
-        row.querySelector(".goal-dates").textContent = `${displayDate(goal.start)}–${displayDate(goal.end)}`;
-        row.querySelector(".goal-details").textContent = `${goalPeriods[goal.period]} · ${goal.mode === "repeat" ? "Повторяющаяся серия" : "Разовая цель"}${goal.kind === "daily" ? ` · ${goalScheduleText(goal)}` : ""}`;
-        row.querySelector(".goal-actions").hidden = entry.archived;
-        row.querySelector(".delete-goal-button").textContent = goal.mode === "repeat" ? "Удалить серию и историю планов" : "Удалить цель";
-        row.querySelector(".edit-goal-button").textContent = goal.mode === "repeat" ? "Изменить серию" : "Изменить цель";
-        for (const button of row.querySelectorAll("button")) {
-          button.disabled = !goalForm.hidden;
-          button.setAttribute("aria-describedby", goalActionError.id);
+      const category = (period) => period.end < today() ? "Завершённые" : period.start > today() ? "Будущие" : "Текущие";
+      for (const goal of [...entry.goals].sort((a, b) => a.start.localeCompare(b.start))) {
+        if (goal.mode === "once") {
+          groups.get(category(goal)).entries.push({ goal, period: goal, index: null });
+          continue;
         }
-        row.querySelector(".goal-series").hidden = goal.mode !== "repeat";
-        if (goal.mode === "repeat") {
-          refreshSeries(row, goal);
-          for (const [selector, direction] of [[".series-previous", -1], [".series-next", 1]]) {
-            row.querySelector(selector).addEventListener("click", () => {
-              seriesPositions.set(goal.id, seriesPositions.get(goal.id) + direction);
-              refreshSeries(row, goal);
-            });
+        const jump = document.querySelector("#goal-jump-template").content.firstElementChild.cloneNode(true);
+        const field = jump.elements.date;
+        const error = jump.querySelector(".jump-error");
+        const jumpId = `${prefix}-jump-${goal.id}`;
+        field.id = jumpId;
+        error.id = `${jumpId}-error`;
+        jump.querySelector("label").htmlFor = field.id;
+        field.setAttribute("aria-describedby", error.id);
+        jump.querySelector(".jump-heading").textContent = `Повторяющаяся цель с ${displayDate(goal.start)}`;
+        const jumpCalendar = createGoalCalendar(jump, field, `${jumpId}-calendar`, () => {});
+        field.addEventListener("input", () => jumpCalendar.sync());
+        jump.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const date = parseDate(field.value, true);
+          if (!date) { showError(error, "Укажите существующую дату", field, true); return; }
+          const index = seriesIndex(goal, date);
+          const period = seriesPeriod(goal, index);
+          if (!period || date < period.start || date > period.end) {
+            const span = goalSpan(goal);
+            const reason = date < goal.start ? "дата раньше начала повторения" : goal.stoppedAt && (!span || date > span.end) ?
+              "повторение прекращено, последующие периоды отменены" : "дата между правилами или вне доступных полных периодов";
+            showError(error, `На эту дату периода нет: ${reason}`, field, true);
+            return;
           }
-          row.querySelector(".stop-series-button").addEventListener("click", () => {
-            const latest = current();
-            if (latest.archived || !goalForm.hidden) return;
-            const stopped = { ...goal, stoppedAt: today() };
-            const span = goalSpan(stopped);
-            const last = seriesPeriod(stopped, seriesLastIndex(stopped));
-            const message = span ? `Последний действующий период: ${displayDate(last.start)}–${displayDate(last.end)}. Он сохранит полный план; все последующие периоды отменяются.` :
-              "Серия ещё не началась: все её будущие периоды отменяются. Запись о прекращении сохранится.";
-            if (!window.confirm(`Прекратить повторение цели привычки „${latest.name}“? ${message} История и фактические значения сохранятся.`)) return;
-            try {
-              updateHabit(latest.id, (other) => ({ ...other, goals: other.goals.map((entry) => entry.id === goal.id ? stopped : entry) }));
-              showError(goalActionError);
-              goalButton.focus();
-            } catch {
-              showError(goalActionError, "Не удалось прекратить повторение");
-            }
-          });
-        }
-        row.querySelector(".edit-goal-button").addEventListener("click", (event) => openGoalEditor(goal, event.currentTarget));
-        row.querySelector(".delete-goal-button").addEventListener("click", () => {
-          const latest = current();
-          if (latest.archived || !goalForm.hidden) return;
-          showError(goalActionError);
-          if (!window.confirm(`Удалить ${goal.mode === "repeat" ? "серию и историю планов" : "цель"} привычки „${latest.name}“? ${goalKinds[goal.kind]}, ${goalConditions[goal.condition].toLowerCase()} ${displayValue(goal.value)} ${latest.unit}${goal.kind === "daily" ? " в день" : ""}. ${goalPeriods[goal.period]}: ${displayDate(goal.start)}–${displayDate(goal.end)}.${goal.kind === "daily" ? ` ${goalScheduleText(goal)}.` : ""} ${goal.mode === "repeat" ? "Все плановые значения серии, включая прошедшие периоды, будут удалены." : "Цель будет удалена."} Фактические значения сохранятся.`)) return;
-          try {
-            updateHabit(latest.id, (other) => ({ ...other, goals: other.goals.filter((entry) => entry.id !== goal.id) }));
-            goalButton.focus();
-          } catch {
-            showError(goalActionError, "Не удалось удалить цель");
-          }
+          jumpCalendar.close();
+          seriesPositions.set(goal.id, index);
+          shownGoals = null;
+          refreshGoals(current());
+          const row = [...goalList.querySelectorAll("li[data-goal-id]")].find((node) => node.dataset.goalId === goal.id && Number(node.dataset.index) === index);
+          row?.focus();
         });
-        return row;
-      });
-      goalList.replaceChildren(...items);
+        const jumpItem = document.createElement("li");
+        jumpItem.append(jump);
+        goalList.append(jumpItem);
+        const last = seriesLastIndex(goal);
+        if (last < 0) {
+          const row = makeGoalRow(goal, null, null);
+          groups.get("Завершённые").entries.push({ goal, period: goal, row });
+          continue;
+        }
+        const currentIndex = seriesIndex(goal, today());
+        const choices = new Map();
+        for (const index of [currentIndex - 1, currentIndex, currentIndex + 1, 0]) {
+          const period = seriesPeriod(goal, index);
+          if (!period) continue;
+          const name = category(period);
+          if (!choices.has(name)) choices.set(name, index);
+          else if (name === "Завершённые" && period.end > seriesPeriod(goal, choices.get(name)).end) choices.set(name, index);
+        }
+        const selected = seriesPositions.get(goal.id);
+        const selectedPeriod = seriesPeriod(goal, selected);
+        if (selectedPeriod) choices.set(category(selectedPeriod), selected);
+        for (const index of choices.values()) {
+          const period = seriesPeriod(goal, index);
+          groups.get(category(period)).entries.push({ goal, period, index });
+        }
+      }
+      for (const { group, empty, rows, entries } of groups.values()) {
+        entries.sort((a, b) => a.period.start.localeCompare(b.period.start));
+        for (const entry of entries) rows.append(entry.row ?? makeGoalRow(entry.goal, entry.period, entry.index));
+        empty.hidden = entries.length > 0;
+        group.append(rows);
+        goalList.append(group);
+      }
       shownGoals = entry.goals;
       shownGoalUnit = entry.unit;
+      shownGoalArchived = entry.archived;
     }
 
-    function refreshSeries(row, goal) {
-      const last = seriesLastIndex(goal);
-      const index = Math.max(0, Math.min(last, seriesPositions.get(goal.id) ?? Math.max(0, seriesIndex(goal, today()))));
-      seriesPositions.set(goal.id, index);
-      const bounds = last < 0 ? null : seriesPeriod(goal, index);
-      row.querySelector(".edit-goal-button").disabled = !goalForm.hidden || !seriesEditAvailable(goal);
-      row.querySelector(".series-status").textContent = goal.stoppedAt ?
-        `Повторение прекращено ${displayDate(goal.stoppedAt)}. ${last < 0 ? "Все будущие периоды отменены." : `Последний период заканчивается ${displayDate(goalSpan(goal).end)}.`}` :
-        "Повторять до отмены. Условия каждого периода сохранены в истории; остаток и превышение не переносятся.";
-      row.querySelector(".series-period").textContent = bounds ?
-        `${bounds.end < today() ? "Прошедший" : bounds.start > today() ? "Будущий" : "Текущий"} период: ${displayDate(bounds.start)}–${displayDate(bounds.end)}. ${goalKinds[bounds.kind]}, ${goalConditions[bounds.condition].toLowerCase()}. ${bounds.kind === "daily" ? "Норма на день" : "План за период"}: ${displayValue(bounds.value)} ${current().unit}${bounds.kind === "daily" ? ` · ${goalScheduleText(bounds)}` : ""}` : "Действующих периодов нет";
-      row.querySelector(".series-previous").disabled = !goalForm.hidden || index <= 0 || !bounds;
-      row.querySelector(".series-next").disabled = !goalForm.hidden || index >= last || !bounds;
-      row.querySelector(".series-limit").hidden = Boolean(goal.stoppedAt) || index < last;
-      row.querySelector(".stop-series-button").hidden = current().archived || Boolean(goal.stoppedAt);
+    function makeGoalRow(goal, period, index) {
+      const entry = current();
+      const row = document.querySelector("#goal-template").content.firstElementChild.cloneNode(true);
+      row.dataset.goalId = goal.id;
+      row.dataset.index = index ?? "";
+      row.tabIndex = -1;
+      row.querySelector(".goal-summary").textContent = period ? goalSummaryText(period, entry.unit) : "Все будущие периоды отменены";
+      row.querySelector(".goal-dates").textContent = period ? `${displayDate(period.start)}–${displayDate(period.end)}` : `Начало было назначено на ${displayDate(goal.start)}`;
+      row.querySelector(".goal-details").textContent = period ? `${goalKinds[period.kind]} · ${goalPeriods[period.period]}${period.kind === "daily" ? ` · ${goalScheduleText(period)}` : ""}` : "";
+      const repeated = goal.mode === "repeat";
+      const past = period && period.end < today();
+      row.querySelector(".goal-series").hidden = !repeated;
+      row.querySelector(".series-status").textContent = goal.stoppedAt ? `Повторение прекращено ${displayDate(goal.stoppedAt)}` : "Повторяется";
+      const last = repeated ? seriesLastIndex(goal) : -1;
+      row.querySelector(".series-limit").hidden = !repeated || Boolean(goal.stoppedAt) || index !== last;
+      const edit = row.querySelector(".edit-goal-button");
+      edit.hidden = entry.archived || (repeated && (past || !period || !seriesEditAvailable(goal)));
+      edit.addEventListener("click", () => openGoalEditor(goal, edit, Boolean(repeated && period.start > today())));
+      const remove = row.querySelector(".delete-goal-button");
+      remove.hidden = entry.archived;
+      remove.textContent = repeated ? "Удалить повторяющуюся цель и историю планов" : "Удалить цель";
+      remove.addEventListener("click", () => {
+        const plan = period ?? goal;
+        if (!window.confirm(`Удалить ${repeated ? "повторяющуюся цель и историю планов, включая все прошедшие периоды" : "цель"} привычки „${current().name}“? ${goalKinds[plan.kind]}, ${goalConditions[plan.condition].toLowerCase()} ${displayValue(plan.value)} ${current().unit}${plan.kind === "daily" ? ` в день. ${goalScheduleText(plan)}` : ""}. ${goalPeriods[plan.period]}: ${displayDate(plan.start)}–${displayDate(plan.end)}. ${repeated ? "Все планы будут удалены." : "Цель будет удалена."} Фактические значения сохранятся.`)) return;
+        try {
+          updateHabit(habit.id, (other) => ({ ...other, goals: other.goals.filter((other) => other.id !== goal.id) }));
+          showError(goalActionError);
+          (dialogAddGoal.hidden ? document.querySelector("#close-goals-dialog") : dialogAddGoal).focus();
+        } catch { showError(goalActionError, "Не удалось удалить цель"); }
+      });
+      for (const [selector, direction] of [[".series-previous", -1], [".series-next", 1]]) {
+        const button = row.querySelector(selector);
+        button.disabled = !period || index + direction < 0 || index + direction > last;
+        button.addEventListener("click", () => {
+          seriesPositions.set(goal.id, index + direction);
+          shownGoals = null;
+          refreshGoals(current());
+          const next = [...goalList.querySelectorAll("li[data-goal-id]")].find((node) => node.dataset.goalId === goal.id && Number(node.dataset.index) === index + direction);
+          next?.focus();
+        });
+      }
+      const stop = row.querySelector(".stop-series-button");
+      stop.hidden = entry.archived || !repeated || Boolean(goal.stoppedAt);
+      stop.addEventListener("click", () => {
+        const stopped = { ...goal, stoppedAt: today() };
+        const last = seriesPeriod(stopped, seriesLastIndex(stopped));
+        if (!window.confirm(`Прекратить повторение цели привычки „${current().name}“? ${last ? `Последний сохраняемый период: ${displayDate(last.start)}–${displayDate(last.end)}. ${goalSummaryText(last, current().unit)}${last.kind === "daily" ? `. ${goalScheduleText(last)}` : ""}. Полные границы и план сохранятся.` : "Все будущие периоды отменены; запись о прекращении сохранится."} Все последующие периоды и назначенные изменения отменяются. История и фактические значения сохранятся.`)) return;
+        try {
+          updateHabit(habit.id, (other) => ({ ...other, goals: other.goals.map((other) => other.id === goal.id ? stopped : other) }));
+          showError(goalActionError);
+          document.querySelector("#close-goals-dialog").focus();
+        } catch { showError(goalActionError, "Не удалось прекратить повторение"); }
+      });
+      for (const button of row.querySelectorAll("button")) button.setAttribute("aria-describedby", goalActionError.id);
+      return row;
     }
 
     function closeEditor(focus = true) {
@@ -832,6 +1056,9 @@
       restoreButton.hidden = !entry.archived;
       deleteButton.textContent = entry.archived ? "Удалить окончательно" : "Удалить привычку";
       const goal = goalAtDate(entry.goals, selectedDate);
+      const sourceGoal = entry.goals.find((other) => goalAtDate([other], selectedDate));
+      editCurrentGoalButton.hidden = entry.archived || !sourceGoal ||
+        (sourceGoal.mode === "repeat" && (goal.end < today() || !seriesEditAvailable(sourceGoal)));
       find(".current-goal-heading").textContent = `Цель на ${displayDate(selectedDate)}`;
       find(".current-goal-summary").textContent = goal ? goalSummaryText(goal, entry.unit) : "На выбранную дату цель не задана";
       find(".execution-heading").textContent = `Факт за ${displayDate(selectedDate)}`;
@@ -846,11 +1073,18 @@
       refreshGoals(entry);
     }
 
-    function openGoalEditor(goal = null, opener = goalButton) {
+    function openGoalEditor(goal = null, opener = goalButton, future = false) {
       const entry = current();
-      if (entry.archived || !entry.unit.trim() || !goalForm.hidden ||
+      if (!goalForm.hidden) { focusPeriod(); return; }
+      if (entry.archived || !entry.unit.trim() ||
           (goal?.mode === "repeat" && !seriesEditAvailable(goal))) return;
+      editorInDialog = dialogOpen;
+      dialogScroll = goalsDialog.scrollTop;
       goalForm.reset();
+      periodDrafts.clear();
+      periodInitials.clear();
+      scopePeriodDrafts.clear();
+      selectedPeriod = goalFields.period.value;
       editingGoalId = goal?.id ?? null;
       scopeDrafts.clear();
       scopeInitials.clear();
@@ -860,7 +1094,7 @@
         if (goal.mode === "repeat") {
           const index = seriesIndex(goal, today());
           const period = seriesPeriod(goal, index);
-          if (!period || period.end < today()) goalFields.scope.value = "future";
+          if (future || !period || period.end < today()) goalFields.scope.value = "future";
         }
         const source = goal.mode === "repeat" ? seriesEditTarget(goal).period : goal;
         fillGoalFields(source);
@@ -870,9 +1104,12 @@
       showError(goalActionError);
       previousScope = goalFields.scope.value;
       initialGoal = goalDraft();
+      periodInitials.set(selectedPeriod, JSON.stringify(periodDraft()));
       goalForm.hidden = false;
+      goalsRoot.hidden = false;
+      goalsBrowser.hidden = true;
       refresh();
-      goalFields.start.focus();
+      focusPeriod();
     }
     goalButton.addEventListener("click", () => openGoalEditor());
     goalForm.addEventListener("input", () => {
@@ -882,8 +1119,23 @@
     });
     goalForm.addEventListener("change", (event) => {
       const original = current().goals.find((goal) => goal.id === editingGoalId);
+      if (event.target === goalFields.period) {
+        periodDrafts.set(selectedPeriod, periodDraft());
+        const saved = periodDrafts.get(goalFields.period.value);
+        if (saved) for (const [key, value] of Object.entries(saved)) goalFields[key].value = value;
+        selectedPeriod = goalFields.period.value;
+        if (!periodInitials.has(selectedPeriod)) periodInitials.set(selectedPeriod, JSON.stringify(periodDraft()));
+        startCalendar.close();
+        endCalendar.close();
+      }
       if (event.target === goalFields.scope && original?.mode === "repeat") {
         scopeDrafts.set(previousScope, readGoalDraft());
+        scopePeriodDrafts.set(previousScope, { drafts: new Map(periodDrafts), initials: new Map(periodInitials) });
+        periodDrafts.clear();
+        periodInitials.clear();
+        const variantState = scopePeriodDrafts.get(goalFields.scope.value);
+        for (const [key, draft] of variantState?.drafts ?? []) periodDrafts.set(key, draft);
+        for (const [key, initial] of variantState?.initials ?? []) periodInitials.set(key, initial);
         const period = seriesEditTarget(original).period;
         if (period) {
           const saved = scopeDrafts.get(goalFields.scope.value);
@@ -892,6 +1144,8 @@
             fillGoalFields(period);
             scopeInitials.set(goalFields.scope.value, goalDraft());
           }
+          selectedPeriod = goalFields.period.value;
+          if (!periodInitials.has(selectedPeriod)) periodInitials.set(selectedPeriod, JSON.stringify(periodDraft()));
           clearGoalErrors();
           startCalendar.sync();
           endCalendar.sync();
@@ -909,17 +1163,18 @@
       if (original?.mode === "repeat" && !original.stoppedAt && goalFields.mode.value === "once") {
         const stopped = { ...original, stoppedAt: today() };
         const last = seriesPeriod(stopped, seriesLastIndex(stopped));
-        if (!window.confirm(`Прекратить повторение? ${last ? `Последний действующий период: ${displayDate(last.start)}–${displayDate(last.end)}. Полные границы и план сохранятся.` : "Серия ещё не началась: все будущие периоды отменяются."} Все последующие периоды и назначенные изменения отменяются. История и фактические значения сохранятся.`)) return;
+        if (!window.confirm(`Прекратить повторение? ${last ? `Последний действующий период: ${displayDate(last.start)}–${displayDate(last.end)}. ${goalSummaryText(last, entry.unit)}${last.kind === "daily" ? `. ${goalScheduleText(last)}` : ""}. Полные границы и план сохранятся.` : "Повторяющаяся цель ещё не началась: все будущие периоды отменяются."} Все последующие периоды и назначенные изменения отменяются. История и фактические значения сохранятся.`)) return;
         try {
           updateHabit(entry.id, (other) => ({ ...other, goals: other.goals.map((goal) => goal.id === original.id ? stopped : goal) }));
           closeGoalEditor();
         } catch { showError(goalError, "Не удалось сохранить цель"); }
         return;
       }
-      const start = parseDate(goalFields.start.value, true);
+      const start = goalStart();
       if (!start) {
-        showError(goalStartError, "Укажите существующую дату", goalFields.start, true);
-        goalFields.start.focus();
+        const input = find(".goal-start").hidden ? goalFields.year : goalFields.start;
+        showError(goalStartError, "Укажите существующую дату и четырёхзначный год 0001–9999", input, true);
+        input.focus();
         return;
       }
       if (goalFields.period.value === "custom") {
@@ -933,8 +1188,9 @@
       }
       const bounds = goalBounds();
       if (!bounds) {
-        showError(goalStartError, "Укажите существующую дату: весь период должен находиться в пределах 0001–9999 годов", goalFields.start, true);
-        goalFields.start.focus();
+        showError(goalStartError, goalFields.period.value === "week" && calendarDate(start).getDay() !== 1 ?
+          "Выберите понедельник — начало недели" : "Весь период должен находиться в пределах 0001–9999 годов", goalFields.start, true);
+        focusPeriod();
         return;
       }
       const value = parseValue(goalFields.value.value);
@@ -981,7 +1237,7 @@
         replacementWarning = futureReplacementWarning(original, goal, target);
         const prefix = seriesPrefix(original, target.index);
         if (prefix.length && goal.start <= prefix.at(-1).stoppedAt) {
-          showError(goalError, "Период пересекается с сохраняемой историей серии");
+          showError(goalError, "Период пересекается с сохраняемой историей повторяющейся цели");
           return;
         }
         const rule = { ...goal, id: `part-${prefix.length}` };
@@ -993,7 +1249,7 @@
       }
       if (entry.goals.some((other) => other.id !== editingGoalId && goalsOverlap(other, goal))) {
         showError(goalError, "Период пересекается с другой целью");
-        goalFields.start.focus();
+        focusPeriod();
         return;
       }
       try {
@@ -1008,7 +1264,7 @@
     });
     find(".cancel-goal-button").addEventListener("click", () => closeGoalEditor());
     goalForm.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); closeGoalEditor(); }
+      if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); if (!closeVisibleGoalCalendar(goalForm)) closeGoalEditor(); }
     });
 
     editButton.addEventListener("click", () => {
@@ -1142,7 +1398,7 @@
 
     deleteButton.addEventListener("click", () => {
       const entry = current();
-      if (!window.confirm(`Удалить привычку „${entry.name}“? Привычка, все её цели, серии и вся история выполнения будут удалены без возможности восстановления.`)) return;
+      if (!window.confirm(`Удалить привычку „${entry.name}“? Привычка, все её цели, повторяющиеся цели и вся история выполнения будут удалены без возможности восстановления.`)) return;
       const siblings = data.habits.filter((other) => other.archived === entry.archived);
       const position = siblings.findIndex((other) => other.id === entry.id);
       try {

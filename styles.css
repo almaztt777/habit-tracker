@@ -181,3 +181,31 @@ button:disabled { opacity: .55; cursor: default; }
   .habit-list > li { padding: 18px 20px; }
   .goals .calendar-panel { width: min(336px, calc(100% + 40px)); margin-left: -20px; }
 }
+
+/* Общее окно целей использует те же поля, кнопки и цвета, что карточки. */
+body:has(#goals-dialog[open]) { overflow: hidden; }
+#goals-dialog {
+  max-width: none;
+  width: min(720px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 24px;
+  border: 1px solid #e7e7ec;
+  border-radius: 24px;
+  color: inherit;
+  background: #fff;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+#goals-dialog::backdrop { background: #20212680; }
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.dialog-header h2 { flex: 1 1 240px; min-width: 0; margin: 0; }
+#goals-dialog .goals { border: 0; padding: 0; }
+.goal-jump { margin: 16px 0; padding: 12px 0; border-bottom: 1px solid #e7e7ec; }
+.goal-list > li { list-style: none; }
+.goal-list > li > h3 { margin-top: 20px; }
+.week-picker { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.week-picker button { padding: 8px; }
+@media (max-width: 480px) {
+  #goals-dialog { width: calc(100% - 16px); padding: 12px; }
+  #goals-dialog .calendar-panel { width: 100%; margin-left: 0; padding: 0; }
+}

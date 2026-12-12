@@ -68,6 +68,13 @@
         <ul id="archive-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
     </main>
+    <dialog id="goals-dialog" aria-labelledby="goals-dialog-title">
+      <div class="dialog-header">
+        <h2 id="goals-dialog-title"></h2>
+        <button id="close-goals-dialog" type="button" class="secondary">Закрыть</button>
+      </div>
+      <div id="goals-dialog-body"></div>
+    </dialog>
     <template id="habit-template">
       <li>
         <p class="habit-name"></p>
@@ -81,6 +88,8 @@
         <div class="habit-actions">
           <button type="button" class="edit-button secondary">Изменить привычку</button>
           <button type="button" class="goal-button secondary">Добавить цель</button>
+          <button type="button" class="edit-current-goal-button secondary" hidden>Изменить цель</button>
+          <button type="button" class="all-goals-button secondary">Все цели</button>
           <button type="button" class="value-button secondary">Внести значение</button>
           <button type="button" class="delete-value-button danger" hidden>Удалить значение</button>
         </div>
@@ -115,28 +124,23 @@
           </form>
           <p class="value-error error" role="alert" hidden></p>
         </div>
-        <section class="goals" aria-label="Цели привычки">
-          <h3>Цели</h3>
+        <section class="goals" aria-label="Цели привычки" hidden>
+          <div class="goals-browser">
+          <p class="goals-unit hint"></p>
+          <button type="button" class="dialog-add-goal secondary">Добавить цель</button>
           <p class="goals-empty hint">Цели не заданы</p>
           <ul class="goal-list" hidden></ul>
+          </div>
           <form class="goal-form" novalidate hidden>
-            <div class="goal-field">
-              <label class="goal-mode-label">Режим</label>
-              <select name="mode">
-                <option value="once">Разовая цель</option>
-                <option value="repeat">Повторять до отмены</option>
-              </select>
-            </div>
-            <p class="goal-repeat-rule hint" aria-live="polite"></p>
-            <p class="goal-edit-warning hint" hidden>Изменение цели пересчитает результаты за весь её период.</p>
+            <h3 class="goal-form-heading">Новая цель</h3>
+            <p class="goal-form-habit hint"></p>
             <div class="goal-field goal-scope" hidden>
-              <label class="goal-scope-label">Область изменения серии</label>
+              <label class="goal-scope-label">Какие периоды изменить</label>
               <select name="scope">
                 <option value="current">Текущий и последующие периоды</option>
                 <option value="future">Только последующие периоды</option>
               </select>
             </div>
-            <p class="goal-application hint" aria-live="polite"></p>
             <div class="goal-field">
               <label class="goal-kind-label">Вид цели</label>
               <select name="kind">
@@ -169,7 +173,6 @@
                 <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
               </div>
               <div class="goal-calendar-host"></div>
-              <p class="goal-start-error error" role="alert" hidden></p>
             </div>
             <div class="goal-field goal-end">
               <label class="goal-end-label">Конец периода</label>
@@ -180,7 +183,31 @@
               <div class="goal-calendar-host"></div>
               <p class="goal-end-error error" role="alert" hidden></p>
             </div>
+            <div class="goal-field goal-month-choice" hidden>
+              <label class="goal-month-label">Месяц</label>
+              <select name="month"></select>
+            </div>
+            <div class="goal-field goal-quarter-choice" hidden>
+              <label class="goal-quarter-label">Квартал</label>
+              <select name="quarter">
+                <option value="1">I квартал — январь–март</option>
+                <option value="4">II квартал — апрель–июнь</option>
+                <option value="7">III квартал — июль–сентябрь</option>
+                <option value="10">IV квартал — октябрь–декабрь</option>
+              </select>
+            </div>
+            <div class="goal-field goal-year-choice" hidden>
+              <label class="goal-year-label">Год (четыре цифры)</label>
+              <input name="year" type="text" inputmode="numeric" autocomplete="off" placeholder="ГГГГ">
+            </div>
+            <p class="goal-start-error error" role="alert" hidden></p>
             <p class="goal-bounds hint" aria-live="polite"></p>
+            <div class="goal-field">
+              <label class="goal-value-label">План за период</label>
+              <p class="goal-unit hint"></p>
+              <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
+              <p class="goal-value-error error" role="alert" hidden></p>
+            </div>
             <div class="goal-schedule goal-field" hidden>
               <label class="goal-schedule-label">Расписание</label>
               <select name="schedule">
@@ -200,11 +227,15 @@
               <p class="goal-schedule-error error" role="alert" hidden></p>
             </div>
             <div class="goal-field">
-              <label class="goal-value-label">План за период</label>
-              <p class="goal-unit hint"></p>
-              <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
-              <p class="goal-value-error error" role="alert" hidden></p>
+              <label class="goal-mode-label">Повторение</label>
+              <select name="mode">
+                <option value="once">Разовая цель</option>
+                <option value="repeat">Повторять до отмены</option>
+              </select>
             </div>
+            <p class="goal-repeat-rule hint" aria-live="polite"></p>
+            <p class="goal-edit-warning hint" hidden>Изменение цели пересчитает результаты за весь её период.</p>
+            <p class="goal-application hint" aria-live="polite"></p>
             <p class="goal-error error" role="alert" hidden></p>
             <div class="edit-actions">
               <button type="submit">Сохранить</button>
@@ -223,12 +254,11 @@
         <p class="goal-details hint"></p>
         <div class="goal-series" hidden>
           <p class="series-status hint"></p>
-          <p class="series-period hint" aria-live="polite"></p>
           <div class="edit-actions">
             <button type="button" class="series-previous secondary">Предыдущий период</button>
             <button type="button" class="series-next secondary">Следующий период</button>
           </div>
-          <p class="series-limit hint" hidden>Продолжение серии невозможно: следующий полный период выходит за пределы 9999 года.</p>
+          <p class="series-limit hint" hidden>Продолжение повторения невозможно: следующий полный период выходит за пределы 9999 года.</p>
           <button type="button" class="stop-series-button secondary">Прекратить повторение</button>
         </div>
         <div class="edit-actions goal-actions">
@@ -236,6 +266,19 @@
           <button type="button" class="delete-goal-button danger">Удалить цель</button>
         </div>
       </li>
+    </template>
+    <template id="goal-jump-template">
+      <form class="goal-jump" novalidate>
+        <p class="jump-heading hint"></p>
+        <label>Перейти к дате</label>
+        <div class="form-row">
+          <input name="date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
+          <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
+          <button type="submit" class="secondary">Найти период</button>
+        </div>
+        <div class="goal-calendar-host"></div>
+        <p class="jump-error error" role="alert" hidden></p>
+      </form>
     </template>
     <template id="goal-calendar-template">
       <div class="calendar-panel" role="group" hidden>
