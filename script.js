@@ -246,6 +246,32 @@
     return Boolean((period && period.end >= today()) || seriesPeriod(goal, index + 1));
   }
 
+  function goalAtDate(goals, date) {
+    for (const goal of goals) {
+      const period = goal.mode === "repeat" ? seriesPeriod(goal, seriesIndex(goal, date)) : goal;
+      if (period && period.start <= date && period.end >= date) return period;
+    }
+    return null;
+  }
+
+  function goalSummaryText(goal, unit) {
+    const condition = `${goalConditions[goal.condition]} ${displayValue(goal.value)} ${unit}`;
+    if (goal.kind === "daily") return `${condition} в запланированный день`;
+    let period;
+    switch (goal.period) {
+      case "day": period = displayDate(goal.start); break;
+      case "week": period = `неделю ${displayDate(goal.start)}–${displayDate(goal.end)}`; break;
+      case "month":
+        period = calendarDate(goal.start).toLocaleDateString("ru-RU", { month: "long", year: "numeric" })
+          .replace(/\d+/, goal.start.slice(0, 4));
+        break;
+      case "quarter": period = `${["I", "II", "III", "IV"][Math.floor((Number(goal.start.slice(5, 7)) - 1) / 3)]} квартал ${goal.start.slice(0, 4)} года`; break;
+      case "year": period = `${goal.start.slice(0, 4)} год`; break;
+      default: period = `период ${displayDate(goal.start)}–${displayDate(goal.end)}`;
+    }
+    return `${condition} за ${period}`;
+  }
+
   function stopSeries(goals, date = today()) {
     return goals.map((goal) => goal.mode === "repeat" && !goal.stoppedAt ? { ...goal, stoppedAt: date } : goal);
   }
@@ -316,6 +342,8 @@
   }
 
   const form = document.querySelector("#habit-form");
+  const addButton = document.querySelector("#add-habit-button");
+  const addPanel = document.querySelector("#add-panel");
   const nameInput = document.querySelector("#habit-name");
   const unitInput = document.querySelector("#habit-unit");
   const formError = document.querySelector("#form-error");
@@ -455,6 +483,7 @@
     const unit = find(".habit-unit");
     const editButton = find(".edit-button");
     const editForm = find(".edit-form");
+    const settings = find(".habit-settings");
     const nameField = editForm.elements.name;
     const unitField = editForm.elements.unit;
     const itemError = find(".item-error");
@@ -675,7 +704,6 @@
 
     function refreshGoals(entry) {
       goalButton.hidden = entry.archived || !entry.unit.trim() || !goalForm.hidden;
-      find(".goal-hint").hidden = entry.archived || Boolean(entry.unit.trim());
       find(".goals-empty").hidden = entry.goals.length > 0;
       goalList.hidden = entry.goals.length === 0;
       if (!goalForm.hidden) updateGoalForm();
@@ -769,8 +797,7 @@
 
     function closeEditor(focus = true) {
       editForm.hidden = true;
-      title.hidden = false;
-      unit.hidden = false;
+      settings.hidden = !current().archived;
       editButton.hidden = current().archived;
       nameField.value = "";
       unitField.value = "";
@@ -800,8 +827,14 @@
       title.textContent = entry.name;
       unit.textContent = entry.unit ? `Единица измерения: ${entry.unit}` : "Единица измерения не назначена";
       editButton.hidden = entry.archived || !editForm.hidden;
+      settings.hidden = !entry.archived && editForm.hidden;
       archiveButton.hidden = entry.archived;
       restoreButton.hidden = !entry.archived;
+      deleteButton.textContent = entry.archived ? "Удалить окончательно" : "Удалить привычку";
+      const goal = goalAtDate(entry.goals, selectedDate);
+      find(".current-goal-heading").textContent = `Цель на ${displayDate(selectedDate)}`;
+      find(".current-goal-summary").textContent = goal ? goalSummaryText(goal, entry.unit) : "На выбранную дату цель не задана";
+      find(".execution-heading").textContent = `Факт за ${displayDate(selectedDate)}`;
       const value = entry.values[selectedDate];
       const hasValue = value !== undefined;
       summary.textContent = hasValue ? `${displayValue(value)}${entry.unit ? ` ${entry.unit}` : ""}` : "Значение не внесено";
@@ -982,7 +1015,8 @@
       const entry = current();
       initialName = nameField.value = entry.name;
       initialUnit = unitField.value = entry.unit;
-      title.hidden = unit.hidden = editButton.hidden = true;
+      editButton.hidden = true;
+      settings.hidden = false;
       editForm.hidden = false;
       showError(itemError, "", nameField);
       nameField.focus();
@@ -1115,8 +1149,11 @@
         // Выданные ID остаются после удаления, исключая повторное использование.
         save({ ...data, habits: data.habits.filter((other) => other.id !== entry.id) });
         const next = siblings[position + 1] ?? siblings[position - 1];
-        if (next) views.get(next.id).item.querySelector(".delete-button").focus();
-        else nameInput.focus();
+        if (next) {
+          const nextItem = views.get(next.id).item;
+          (entry.archived ? nextItem.querySelector(".delete-button") :
+            nextItem.querySelector('.edit-form:not([hidden]) [name="name"]') ?? nextItem.querySelector(".edit-button")).focus();
+        } else (addPanel.hidden ? addButton : nameInput).focus();
       } catch {
         showError(itemError, "Не удалось удалить привычку");
       }
@@ -1161,7 +1198,23 @@
   catch {
     showError(loadError, "Не удалось загрузить значения");
     showError(formError, "Не удалось сохранить привычку");
+    addButton.disabled = true;
   }
+
+  addButton.addEventListener("click", () => {
+    addPanel.hidden = false;
+    addButton.setAttribute("aria-expanded", "true");
+    nameInput.focus();
+  });
+
+  function closeAddForm() {
+    addPanel.hidden = true;
+    addButton.setAttribute("aria-expanded", "false");
+    form.reset();
+    showError(formError, "", nameInput);
+    addButton.focus();
+  }
+  document.querySelector("#cancel-add-button").addEventListener("click", closeAddForm);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

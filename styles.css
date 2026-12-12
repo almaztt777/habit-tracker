@@ -17,6 +17,9 @@ body { margin: 0; }
 }
 
 .page-header { margin-bottom: 32px; }
+.page-actions, .habit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.page-actions { margin-top: 24px; }
+.page-header .date-form { margin: 24px 0 0; }
 
 .eyebrow {
   margin: 0 0 12px;
@@ -107,7 +110,12 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
   overflow-wrap: anywhere;
 }
 
-.habit-name { flex: 1 0 100%; min-width: 0; margin: 0; white-space: pre-wrap; }
+.habit-name { flex: 1 0 100%; min-width: 0; margin: 0; white-space: pre-wrap; font-weight: 600; }
+.habit-overview, .habit-actions, .habit-settings { flex: 1 0 100%; min-width: 0; }
+.habit-overview p { margin: 0 0 8px; }
+.habit-overview p:last-child { margin-bottom: 0; }
+.summary-label { color: #626570; font-size: 14px; }
+.habit-settings { border-top: 1px solid #e7e7ec; padding-top: 16px; }
 .edit-form { flex: 1 0 100%; min-width: 0; }
 .edit-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .habit-list .error { flex: 1 0 100%; margin: 0; }
@@ -142,7 +150,8 @@ input + label { margin-top: 16px; }
 .calendar-days button[aria-pressed="true"] { background: #0068dc; color: #fff; }
 .calendar-days button[aria-pressed="true"]:hover { background: #0058bc; }
 .calendar-days button:disabled { color: #737782; background: #f5f5f7; }
-.execution { flex: 1 0 100%; min-width: 0; border-top: 1px solid #e7e7ec; padding-top: 16px; }
+.execution { flex: 1 0 100%; min-width: 0; }
+.execution:has(.value-form[hidden]):has(.value-error[hidden]) { display: none; }
 .execution-summary { margin: 0 0 12px; overflow-wrap: anywhere; }
 .execution-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .value-form { margin-top: 12px; }
