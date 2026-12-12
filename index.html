@@ -83,15 +83,30 @@
           <p class="current-goal-heading summary-label"></p>
           <p class="current-goal-summary"></p>
           <p class="execution-heading summary-label"></p>
-          <p class="execution-summary"></p>
+          <div class="execution">
+            <p class="execution-summary"></p>
+            <div class="execution-actions">
+              <button type="button" class="value-button secondary">Внести значение</button>
+              <button type="button" class="delete-value-button danger" hidden>Удалить значение</button>
+            </div>
+            <form class="value-form" novalidate hidden>
+              <p class="value-habit hint"></p>
+              <p class="value-date hint"></p>
+              <label>Фактическое значение</label>
+              <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
+              <div class="edit-actions">
+                <button type="submit">Сохранить</button>
+                <button type="button" class="cancel-value-button secondary">Отмена</button>
+              </div>
+            </form>
+            <p class="value-error error" role="alert" hidden></p>
+          </div>
         </div>
         <div class="habit-actions">
           <button type="button" class="edit-button secondary">Изменить привычку</button>
           <button type="button" class="goal-button secondary">Добавить цель</button>
           <button type="button" class="edit-current-goal-button secondary" hidden>Изменить цель</button>
           <button type="button" class="all-goals-button secondary">Все цели</button>
-          <button type="button" class="value-button secondary">Внести значение</button>
-          <button type="button" class="delete-value-button danger" hidden>Удалить значение</button>
         </div>
         <p class="execution-hint hint" hidden>Назначьте единицу измерения</p>
         <div class="habit-settings" hidden>
@@ -112,18 +127,6 @@
           </div>
         </div>
         <p class="item-error error" role="alert" hidden></p>
-        <div class="execution">
-          <form class="value-form" novalidate hidden>
-            <p class="value-date hint"></p>
-            <label>Фактическое значение</label>
-            <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
-            <div class="edit-actions">
-              <button type="submit">Сохранить</button>
-              <button type="button" class="cancel-value-button secondary">Отмена</button>
-            </div>
-          </form>
-          <p class="value-error error" role="alert" hidden></p>
-        </div>
         <section class="goals" aria-label="Цели привычки" hidden>
           <div class="goals-browser">
           <p class="goals-unit hint"></p>

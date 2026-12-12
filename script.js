@@ -1069,7 +1069,9 @@
       valueButton.hidden = entry.archived || !entry.unit || !valueForm.hidden;
       deleteValueButton.hidden = entry.archived || !hasValue;
       find(".execution-hint").hidden = entry.archived || Boolean(entry.unit);
+      find(".value-habit").textContent = `Привычка „${entry.name}“`;
       find(".value-date").textContent = `За ${displayDate(selectedDate)}`;
+      valueForm.querySelector("label").textContent = `Фактическое значение${entry.unit ? ` (${entry.unit})` : ""}`;
       refreshGoals(entry);
     }
 
@@ -1358,7 +1360,7 @@
     deleteValueButton.addEventListener("click", () => {
       const entry = current();
       const value = entry.values[selectedDate];
-      if (!window.confirm(`Удалить значение привычки „${entry.name}“ за ${displayDate(selectedDate)}: ${displayValue(value)} ${entry.unit}?`)) return;
+      if (!window.confirm(`Удалить значение привычки „${entry.name}“ за ${displayDate(selectedDate)}: ${displayValue(value)} ${entry.unit}? Удалится только результат этого дня. Другие даты и планы сохранятся.${valueDirty() ? " Несохранённое значение будет отменено." : ""}`)) return;
       try {
         updateHabit(entry.id, (other) => {
           const values = { ...other.values };
@@ -1504,6 +1506,7 @@
       if ([...views.values()].some((view) => view.valueDirty()) &&
           !window.confirm("Сменить дату и отменить несохранённые значения?")) {
         dateInput.value = displayDate(selectedDate);
+        calendarMonthDate = `${selectedDate.slice(0, 7)}-01`;
         renderCalendar();
         return false;
       }
