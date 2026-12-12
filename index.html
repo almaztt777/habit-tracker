@@ -98,6 +98,14 @@
             </div>
             <p class="goal-repeat-rule hint" aria-live="polite"></p>
             <p class="goal-edit-warning hint" hidden>Изменение цели пересчитает результаты за весь её период.</p>
+            <div class="goal-field goal-scope" hidden>
+              <label class="goal-scope-label">Область изменения серии</label>
+              <select name="scope">
+                <option value="current">Текущий и последующие периоды</option>
+                <option value="future">Только последующие периоды</option>
+              </select>
+            </div>
+            <p class="goal-application hint" aria-live="polite"></p>
             <div class="goal-field">
               <label class="goal-kind-label">Вид цели</label>
               <select name="kind">
