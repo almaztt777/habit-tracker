@@ -360,6 +360,8 @@
   const selectedDateText = document.querySelector("#selected-date");
   const list = document.querySelector("#habit-list");
   const archiveList = document.querySelector("#archive-list");
+  const archiveToggle = document.querySelector("#archive-toggle");
+  const archivePanel = document.querySelector("#archive-panel");
   const template = document.querySelector("#habit-template");
   const views = new Map();
   let data = null;
@@ -367,6 +369,13 @@
   let calendarMonthDate = `${selectedDate.slice(0, 7)}-01`;
   let nextFieldId = 0;
   dateInput.value = displayDate(selectedDate);
+
+  function setArchiveOpen(open) {
+    archivePanel.hidden = !open;
+    archiveToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  archiveToggle.addEventListener("click", () => setArchiveOpen(archivePanel.hidden));
 
   function showError(element, message = "", input = null, invalid = false) {
     element.textContent = message;
@@ -880,7 +889,7 @@
         const heading = document.createElement("h3");
         heading.textContent = name;
         const empty = document.createElement("p");
-        empty.className = "hint";
+        empty.className = "empty-message";
         empty.textContent = "Нет целей";
         const rows = document.createElement("ul");
         rows.className = "goal-list";
@@ -1069,6 +1078,7 @@
       valueButton.hidden = entry.archived || !entry.unit || !valueForm.hidden;
       deleteValueButton.hidden = entry.archived || !hasValue;
       find(".execution-hint").hidden = entry.archived || Boolean(entry.unit);
+      find(".archive-hint").hidden = !entry.archived;
       find(".value-habit").textContent = `Привычка „${entry.name}“`;
       find(".value-date").textContent = `За ${displayDate(selectedDate)}`;
       valueForm.querySelector("label").textContent = `Фактическое значение${entry.unit ? ` (${entry.unit})` : ""}`;
@@ -1381,6 +1391,7 @@
         closeEditor(false);
         closeValueEditor(false);
         closeGoalEditor(false);
+        setArchiveOpen(true);
         restoreButton.focus();
       } catch {
         showError(itemError, "Не удалось архивировать привычку");
@@ -1411,7 +1422,7 @@
           const nextItem = views.get(next.id).item;
           (entry.archived ? nextItem.querySelector(".delete-button") :
             nextItem.querySelector('.edit-form:not([hidden]) [name="name"]') ?? nextItem.querySelector(".edit-button")).focus();
-        } else (addPanel.hidden ? addButton : nameInput).focus();
+        } else (entry.archived ? archiveToggle : addPanel.hidden ? addButton : nameInput).focus();
       } catch {
         showError(itemError, "Не удалось удалить привычку");
       }

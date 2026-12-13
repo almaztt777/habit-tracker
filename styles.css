@@ -129,6 +129,9 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 input + label { margin-top: 16px; }
 .hint { color: #626570; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .habit-unit { flex: 1 0 100%; margin: 0; }
+.archive-hint { flex: 1 0 100%; margin: 0; }
+#archive-heading { margin-left: 0; }
+.goals .empty-message { margin: 12px 0; padding: 16px; }
 .date-form { margin-bottom: 16px; }
 .date-form input { max-width: 240px; }
 .calendar-panel {

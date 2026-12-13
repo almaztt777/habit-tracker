@@ -63,9 +63,11 @@
         <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
       <section class="habits-section" aria-labelledby="archive-heading">
-        <h2 id="archive-heading">Архив</h2>
-        <p id="archive-empty" class="empty-message">В архиве нет привычек</p>
-        <ul id="archive-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
+        <h2 id="archive-heading"><button id="archive-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="archive-panel">Архив</button></h2>
+        <div id="archive-panel" hidden>
+          <p id="archive-empty" class="empty-message">В архиве нет привычек</p>
+          <ul id="archive-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
+        </div>
       </section>
     </main>
     <dialog id="goals-dialog" aria-labelledby="goals-dialog-title">
@@ -109,6 +111,7 @@
           <button type="button" class="all-goals-button secondary">Все цели</button>
         </div>
         <p class="execution-hint hint" hidden>Назначьте единицу измерения</p>
+        <p class="archive-hint hint" hidden>Для изменения восстановите привычку</p>
         <div class="habit-settings" hidden>
           <form class="edit-form" novalidate hidden>
             <label>Название привычки</label>
@@ -131,7 +134,7 @@
           <div class="goals-browser">
           <p class="goals-unit hint"></p>
           <button type="button" class="dialog-add-goal secondary">Добавить цель</button>
-          <p class="goals-empty hint">Цели не заданы</p>
+          <p class="goals-empty empty-message">Цели не заданы</p>
           <ul class="goal-list" hidden></ul>
           </div>
           <form class="goal-form" novalidate hidden>
