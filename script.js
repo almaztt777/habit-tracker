@@ -34,8 +34,9 @@
     return Number.isFinite(value) && value >= 0 ? value : null;
   }
 
-  function displayValue(value) {
-    return value.toLocaleString("ru-RU", { useGrouping: false, maximumSignificantDigits: 21 });
+  function displayValue(value, rounded = false) {
+    return value.toLocaleString("ru-RU", rounded ? { useGrouping: false, maximumFractionDigits: 2 } :
+      { useGrouping: false, maximumSignificantDigits: 21 });
   }
 
   const goalKinds = { total: "Общая сумма за период", daily: "Ежедневная норма" };
@@ -536,12 +537,416 @@
     }
   });
 
+  // Чистые расчёты общие для карточки, отчёта и дневных подробностей.
+  const calculationError = "Значения слишком велики для расчёта";
+  function finite(value) {
+    if (!Number.isFinite(value)) throw new Error(calculationError);
+    return value;
+  }
+  function numberText(value) { return displayValue(finite(value), true); }
+  function signedText(value) { return `${value > 0 ? "+" : ""}${numberText(value)}`; }
+  function ratioText(value, denominator) {
+    return denominator > 0 ? `${numberText(finite(value / denominator * 100))}%` : null;
+  }
+  function atLeast(value, target) {
+    return value >= target || target - value <= Number.EPSILON * 8 * Math.max(Math.abs(value), Math.abs(target));
+  }
+  function inNorm(goal, value) {
+    return goal.condition === "atLeast" ? atLeast(value, goal.value) : atLeast(goal.value, value);
+  }
+  function scheduled(goal, date) {
+    return goal.schedule?.mode !== "weekdays" || goal.schedule.days.includes((calendarDate(date).getDay() + 6) % 7 + 1);
+  }
+  function plannedDays(goal, start, end) {
+    if (end < start) return 0;
+    const length = calendarDaysBetween(start, end) + 1;
+    if (goal.schedule?.mode !== "weekdays") return length;
+    const first = (calendarDate(start).getDay() + 6) % 7;
+    return Math.floor(length / 7) * goal.schedule.days.length +
+      Array.from({ length: length % 7 }, (_, index) => (first + index) % 7 + 1)
+        .filter((day) => goal.schedule.days.includes(day)).length;
+  }
+  function factEntries(habit, start, end) {
+    return Object.entries(habit.values).filter(([date]) => date >= start && date <= end && date <= today());
+  }
+  function facts(habit, start, end) {
+    const entries = factEntries(habit, start, end);
+    return { entries, sum: entries.reduce((sum, [, value]) => finite(sum + value), 0), count: entries.length };
+  }
+  function totalResult(habit, goal) {
+    const end = goal.end < today() ? goal.end : today();
+    const result = facts(habit, goal.start, end);
+    const elapsed = goal.start > end ? 0 : calendarDaysBetween(goal.start, end) + 1;
+    const future = calendarDaysBetween(goal.start, goal.end) + 1 - elapsed;
+    const missing = elapsed - result.count;
+    let status;
+    if (!elapsed) status = "Период ещё не начался";
+    else if (goal.condition === "atLeast") {
+      status = atLeast(result.sum, goal.value) ? "Цель достигнута" : missing ? "Недостаточно данных для итога" :
+        future || goal.end >= today() ? "Период не завершён" : "Цель не достигнута";
+    } else {
+      status = !atLeast(goal.value, result.sum) ? "Лимит превышен" :
+        !future && goal.end < today() && !missing ? "В пределах лимита" : "Пока в пределах лимита по внесённым данным";
+    }
+    return { ...result, elapsed, future, missing, status };
+  }
+  function dailyResult(habit, goal, start, end) {
+    const y = plannedDays(goal, start, end);
+    const entries = factEntries(habit, start, end).filter(([date]) => scheduled(goal, date));
+    const k = entries.filter(([, value]) => inNorm(goal, value)).length;
+    const x = entries.length;
+    const m = x - k;
+    return { y, x, k, m, status: !y ? "В выбранном периоде нет запланированных дней" : m ? `Есть нарушения: ${m}` :
+      x === y ? "Все запланированные дни выбранного диапазона в норме" : "По заполненным дням нарушений нет; итог неполный" };
+  }
+  function addText(root, text, className = "", tag = "p") {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    root.append(node);
+    return node;
+  }
+  function dailyLines(root, habit, goal, date) {
+    if (!scheduled(goal, date)) { addText(root, "Не запланировано"); return; }
+    const value = habit.values[date];
+    if (value === undefined) { addText(root, "Значение не внесено"); return; }
+    addText(root, `Отклонение: ${signedText(finite(value - goal.value))} ${habit.unit}`);
+    const ratio = ratioText(value, goal.value);
+    if (ratio) addText(root, `${goal.condition === "atLeast" ? `Выполнение нормы за ${displayDate(date)}` : "Использовано дневного лимита"}: ${numberText(value)} из ${numberText(goal.value)} ${habit.unit} — ${ratio}`);
+    addText(root, inNorm(goal, value) ? goal.condition === "atLeast" ? "В норме" : "В пределах лимита" :
+      goal.condition === "atLeast" ? "Норма не выполнена" : "Лимит превышен");
+  }
+  function renderIndicator(root, habit, goal) {
+    root.replaceChildren();
+    if (!goal) return;
+    try {
+      if (goal.kind === "daily") {
+        // Карточка компактна: дневной процент и статус, отклонение — в анализе.
+        const content = document.createElement("div");
+        dailyLines(content, habit, goal, selectedDate);
+        for (const node of [...content.children]) if (!node.textContent.startsWith("Отклонение:")) root.append(node);
+      } else {
+        const result = totalResult(habit, goal);
+        const ratio = ratioText(result.sum, goal.value);
+        if (ratio) addText(root, `${goal.condition === "atLeast" ? "Выполнение плана" : "Использовано лимита"}: ${ratio}`);
+        addText(root, `За полный период ${displayDate(goal.start)}–${displayDate(goal.end)}: ${result.status}`);
+      }
+    } catch { root.replaceChildren(); addText(root, calculationError, "error"); }
+  }
+
+  const analysisDialog = document.querySelector("#analysis-dialog");
+  const analysisForm = document.querySelector("#analysis-form");
+  const analysisChoices = document.querySelector("#analysis-choices");
+  const analysisResults = document.querySelector("#analysis-results");
+  const analysisError = document.querySelector("#analysis-error");
+  const analysisBounds = document.querySelector("#analysis-bounds");
+  let analysisOpener = null;
+  let appliedAnalysis = { mode: "actual", period: "custom", start: `${today().slice(0, 7)}-01`, end: today(),
+    month: String(Number(today().slice(5, 7))), quarter: String(Math.floor((Number(today().slice(5, 7)) - 1) / 3) * 3 + 1), year: today().slice(0, 4), ids: [] };
+  // Переиспользуем поля прямого выбора периода редактора, границы и календарь.
+  const periodHost = document.querySelector("#analysis-period");
+  const goalMarkup = template.content;
+  for (const selector of ['select[name="period"]', ".goal-start", ".goal-end", ".goal-month-choice", ".goal-quarter-choice", ".goal-year-choice"]) {
+    const source = goalMarkup.querySelector(selector);
+    const node = (selector.startsWith("select") ? source.closest(".goal-field") : source).cloneNode(true);
+    node.querySelectorAll(".error").forEach((error) => error.remove());
+    const input = node.querySelector("input, select");
+    input.id = `analysis-${input.name}`;
+    input.setAttribute("aria-describedby", "analysis-error analysis-bounds");
+    const label = node.querySelector("label");
+    label.htmlFor = input.id;
+    periodHost.append(node);
+  }
+  const analysisFields = analysisForm.elements;
+  const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+  monthNames.forEach((name, index) => analysisFields.month.add(new Option(name, String(index + 1))));
+  const analysisStartCalendar = createGoalCalendar(periodHost.querySelector(".goal-start"), analysisFields.start,
+    "analysis-start-calendar", updateAnalysisPeriod, () => analysisFields.period.value === "week");
+  const analysisEndCalendar = createGoalCalendar(periodHost.querySelector(".goal-end"), analysisFields.end,
+    "analysis-end-calendar", updateAnalysisPeriod);
+  function analysisDraft() {
+    return Object.fromEntries(["mode", "period", "start", "end", "month", "quarter", "year"].map((name) => [name, analysisFields[name].value]));
+  }
+  function analysisRange() {
+    const period = analysisFields.period.value;
+    let start;
+    if (["month", "quarter", "year"].includes(period)) {
+      const year = analysisFields.year.value.trim();
+      const month = period === "month" ? analysisFields.month.value : period === "quarter" ? analysisFields.quarter.value : "1";
+      start = `${year}-${month.padStart(2, "0")}-01`;
+      if (!validDate(start)) return null;
+    } else start = parseDate(analysisFields.start.value, true);
+    if (!start) return null;
+    const full = period === "custom" ? { start, end: parseDate(analysisFields.end.value, true) } : periodBounds(start, period);
+    if (!full?.end || full.start > full.end) return null;
+    const end = analysisFields.mode.value === "actual" && period !== "custom" && full.start <= today() && full.end > today() ? today() : full.end;
+    return { start: full.start, end, fullEnd: full.end };
+  }
+  function updateAnalysisPeriod() {
+    const period = analysisFields.period.value;
+    const custom = period === "custom";
+    for (const [selector, visible] of [[".goal-start", !["month", "quarter", "year"].includes(period)],
+      [".goal-end", custom], [".goal-month-choice", period === "month"], [".goal-quarter-choice", period === "quarter"],
+      [".goal-year-choice", ["month", "quarter", "year"].includes(period)]]) periodHost.querySelector(selector).hidden = !visible;
+    periodHost.querySelector(".goal-start-label").textContent = custom ? "С" : period === "week" ? "Начало недели, понедельник" : "Дата";
+    periodHost.querySelector(".goal-end-label").textContent = "По";
+    if (periodHost.querySelector(".goal-start").hidden) analysisStartCalendar.close();
+    if (!custom) analysisEndCalendar.close();
+    const range = analysisRange();
+    analysisBounds.textContent = range ? `Полные границы: ${displayDate(range.start)}–${displayDate(range.fullEnd)}. Применяемые: ${displayDate(range.start)}–${displayDate(range.end)}${range.end !== range.fullEnd ? ` (${goalPeriods[period]} по сегодня)` : ""}` : "Укажите существующие границы периода";
+  }
+  analysisForm.addEventListener("input", () => { updateAnalysisPeriod(); analysisStartCalendar.sync(); analysisEndCalendar.sync(); });
+  analysisForm.addEventListener("change", updateAnalysisPeriod);
+  function choiceIds() { return [...analysisChoices.querySelectorAll("input:checked")].map((input) => input.value); }
+  function setChoices(ids) {
+    analysisChoices.replaceChildren();
+    if (!data?.habits.length) { addText(analysisChoices, "Нет привычек для анализа"); return; }
+    for (const archived of [false, true]) {
+      addText(analysisChoices, archived ? "Архивные" : "Активные", "summary-label");
+      const habits = data.habits.filter((habit) => habit.archived === archived);
+      if (!habits.length && !archived) addText(analysisChoices, "Нет активных привычек");
+      for (const habit of habits) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox"; input.name = "habits"; input.value = habit.id; input.checked = ids.includes(habit.id);
+        input.setAttribute("aria-describedby", "analysis-error");
+        label.append(input, document.createTextNode(`${habit.name} · ${habit.unit || "Единица не назначена"}`));
+        analysisChoices.append(label);
+      }
+    }
+  }
+  for (const [selector, includeArchive] of [["#analysis-active", false], ["#analysis-all", true]]) {
+    document.querySelector(selector).addEventListener("click", () => {
+      const ids = data?.habits.filter((habit) => includeArchive || !habit.archived).map((habit) => habit.id) ?? [];
+      for (const input of analysisChoices.querySelectorAll("input")) input.checked = ids.includes(input.value);
+    });
+  }
+  function openAnalysis(opener, ids) {
+    if (!data) return;
+    analysisOpener = opener;
+    for (const [key, value] of Object.entries(appliedAnalysis)) if (key !== "ids" && analysisFields[key])
+      analysisFields[key].value = ["start", "end"].includes(key) ? displayDate(value) : value;
+    // Для календарного периода сохранённые поля прямого выбора остаются исходными.
+    setChoices(ids);
+    appliedAnalysis = { ...appliedAnalysis, ids };
+    showError(analysisError);
+    updateAnalysisPeriod();
+    renderAnalysis();
+    analysisDialog.showModal();
+    document.querySelector("#close-analysis").focus();
+  }
+  document.querySelector("#analysis-button").addEventListener("click", (event) =>
+    openAnalysis(event.currentTarget, data?.habits.filter((habit) => !habit.archived).map((habit) => habit.id) ?? []));
+  function closeAnalysis() {
+    analysisStartCalendar.close(); analysisEndCalendar.close();
+    analysisDialog.close();
+    (analysisOpener?.isConnected ? analysisOpener : document.querySelector("#analysis-button")).focus();
+  }
+  document.querySelector("#close-analysis").addEventListener("click", closeAnalysis);
+  analysisDialog.addEventListener("cancel", (event) => { event.preventDefault(); closeAnalysis(); });
+  analysisDialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (!closeVisibleGoalCalendar(analysisDialog)) closeAnalysis();
+    }
+    if (event.key === "Tab") {
+      const fields = [...analysisDialog.querySelectorAll("button, input, select, summary")].filter((field) => !field.disabled && field.getClientRects().length);
+      if ((!event.shiftKey && document.activeElement === fields.at(-1)) || (event.shiftKey && document.activeElement === fields[0])) {
+        event.preventDefault(); (event.shiftKey ? fields.at(-1) : fields[0]).focus();
+      }
+    }
+  });
+  analysisForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    for (const input of periodHost.querySelectorAll("input, select")) input.removeAttribute("aria-invalid");
+    const range = analysisRange();
+    const ids = choiceIds();
+    if (!ids.length) {
+      showError(analysisError, "Выберите хотя бы одну привычку");
+      (analysisChoices.querySelector("input") ?? document.querySelector("#analysis-all")).focus(); return;
+    }
+    if (!range) {
+      const input = periodHost.querySelector(".goal-start").hidden ? analysisFields.year :
+        !parseDate(analysisFields.start.value, true) ? analysisFields.start : analysisFields.end;
+      showError(analysisError, "Укажите существующие даты; конец периода не может быть раньше начала", input, true);
+      input.focus(); return;
+    }
+    if (analysisFields.mode.value === "actual" && range.end > today()) {
+      showError(analysisError, "Для режима „План / факт“ конец периода не может быть позже сегодня", analysisFields.period, true);
+      analysisFields.period.focus(); return;
+    }
+    appliedAnalysis = { ...analysisDraft(), ...range, ids };
+    showError(analysisError);
+    renderAnalysis();
+  });
+  function* intersectingGoals(habit, start, end) {
+    for (const source of habit.goals) {
+      if (source.mode === "once") { if (source.start <= end && source.end >= start) yield { ...source, repeating: false }; }
+      else {
+        let index = Math.max(0, seriesIndex(source, start));
+        let goal;
+        while ((goal = seriesPeriod(source, index++)) && goal.start <= end) {
+          if (goal.end >= start) yield { ...goal, repeating: true, stoppedAt: source.stoppedAt };
+        }
+      }
+    }
+  }
+  function addTotalResult(root, habit, goal) {
+    const result = totalResult(habit, goal);
+    addText(root, `Результат полного периода ${displayDate(goal.start)}–${displayDate(goal.end)}: факт ${numberText(result.sum)} из ${numberText(goal.value)} ${habit.unit}`);
+    addText(root, result.status);
+    addText(root, `Заполнено ${result.count} из ${result.elapsed} дней по сегодня; без записи: ${result.missing}; будущих дней: ${result.future}`);
+    if (goal.condition === "atMost" && (result.future || goal.end >= today())) addText(root, "Период не завершён", "hint");
+    if (goal.condition === "atMost" && result.missing) addText(root, "Недостаточно данных для итога", "hint");
+  }
+  function addDays(root, habit, goal, start, end, previousDetails) {
+    const details = document.createElement("details");
+    details.dataset.key = goal ? `${habit.id}:${goal.id}:${goal.start}` : `${habit.id}:no-plan`;
+    const previous = previousDetails.get(details.dataset.key);
+    details.open = previous !== undefined;
+    addText(details, "По дням", "", "summary"); root.append(details);
+    const body = document.createElement("div"); details.append(body);
+    let cursor = start;
+    function page(limit = 31) {
+      let count = 0;
+      while (cursor <= end && count++ < limit) {
+        const date = cursor;
+        const next = calendarDate(date); next.setDate(next.getDate() + 1); cursor = dateKey(next);
+        const row = document.createElement("div"); row.className = "analysis-day"; body.append(row);
+        try {
+          addText(row, displayDate(date));
+          const value = habit.values[date];
+          if (value !== undefined) addText(row, `Факт: ${numberText(value)} ${habit.unit}`);
+          else if (goal?.kind !== "daily") addText(row, "Значение не внесено");
+          if (!goal) {
+            addText(row, "На эту дату план не задан");
+          } else if (goal.kind === "daily") {
+            addText(row, `Норма: ${goalConditions[goal.condition]} ${numberText(goal.value)} ${habit.unit}`);
+            dailyLines(row, habit, goal, date);
+          } else {
+            const guide = finite(goal.value / (calendarDaysBetween(goal.start, goal.end) + 1));
+            addText(row, `Расчётный ориентир: ${numberText(guide)} ${habit.unit}. Равномерный ориентир для сравнения. Ежедневная норма не установлена`);
+            if (value !== undefined) {
+              addText(row, `Отклонение от ориентира: ${signedText(finite(value - guide))} ${habit.unit}`);
+              const ratio = ratioText(value, guide); if (ratio) addText(row, `Факт к ориентиру: ${ratio}`);
+            }
+          }
+        } catch { addText(row, calculationError, "error"); }
+      }
+      if (cursor <= end) {
+        const button = addText(body, "Следующие дни", "secondary", "button"); button.type = "button";
+        button.addEventListener("click", () => {
+          const position = body.children.length - 1;
+          button.remove(); page();
+          const first = body.children[position];
+          first.tabIndex = -1; first.focus();
+        });
+      }
+    }
+    details.addEventListener("toggle", () => { if (details.open && !body.children.length) page(previous || 31); });
+  }
+  function renderPeriod(root, habit, goal, state, previousDetails) {
+    const section = document.createElement("section"); section.className = "analysis-period-result"; root.append(section);
+    const start = goal.start > state.start ? goal.start : state.start;
+    const end = goal.end < state.end ? goal.end : state.end;
+    addText(section, `${goalKinds[goal.kind]} · ${goalConditions[goal.condition]} ${displayValue(goal.value)} ${habit.unit}${goal.kind === "daily" ? " в день" : ""}`, "", "h4");
+    addText(section, `Полный период цели: ${displayDate(goal.start)}–${displayDate(goal.end)}. Рассматриваемая часть: ${displayDate(start)}–${displayDate(end)}`);
+    addText(section, goal.repeating ? `Повторяющаяся цель: ${goalPeriods[goal.period]}; ${goal.period === "custom" ? `каждые ${calendarDaysBetween(goal.start, goal.end) + 1} календарных дней без промежутков` : "календарные периоды"}. Остаток и превышение не переносятся.${goal.stoppedAt ? ` Повторение прекращено ${displayDate(goal.stoppedAt)}.` : ""}` : "Разовая цель");
+    if (goal.kind === "daily") addText(section, goalScheduleText(goal));
+    try {
+      if (state.mode === "plan") {
+        if (goal.kind === "daily") {
+          const y = plannedDays(goal, start, end);
+          addText(section, y ? `Запланированных дней: ${y}` : "В выбранном периоде нет запланированных дней");
+        }
+        return;
+      }
+      if (goal.kind === "total") {
+        const part = facts(habit, start, end);
+        const complete = start === goal.start && end === goal.end;
+        // Сначала деление: конечный ориентир не теряется из-за промежуточного переполнения.
+        const target = complete ? goal.value : finite(goal.value * ((calendarDaysBetween(start, end) + 1) / (calendarDaysBetween(goal.start, goal.end) + 1)));
+        addText(section, `${complete ? "План" : "Расчётный ориентир"}: ${numberText(target)} ${habit.unit}. Факт${complete ? "" : " части"}: ${numberText(part.sum)} ${habit.unit}`);
+        addText(section, `${complete ? "Отклонение" : "Отклонение от ориентира"}: ${signedText(finite(part.sum - target))} ${habit.unit}`);
+        addText(section, `Заполнено ${part.count} из ${calendarDaysBetween(start, end) + 1} календарных дней`);
+        const ratio = ratioText(part.sum, target);
+        if (ratio) addText(section, `${!complete ? "Факт к ориентиру" : goal.condition === "atLeast" ? "Выполнение плана" : "Использовано лимита"}: ${ratio}`);
+        if (!complete) addText(section, "Равномерный ориентир для сравнения. Ежедневная норма не установлена", "hint");
+        addTotalResult(section, habit, goal);
+      } else {
+        const result = dailyResult(habit, goal, start, end);
+        if (result.y) {
+          addText(section, `Заполнено ${result.x} из ${result.y} запланированных дней`);
+          addText(section, `Дней в норме: ${result.k} из ${result.y}. Дней с нарушением: ${result.m}`);
+          addText(section, `Доля дней в норме за ${displayDate(start)}–${displayDate(end)}: ${ratioText(result.k, result.y)}`);
+          if (result.x < result.y) addText(section, "По внесённым данным", "hint");
+        }
+        addText(section, result.status);
+      }
+      addDays(section, habit, goal, start, end, previousDetails);
+    } catch { addText(section, calculationError, "error"); }
+  }
+  function renderAnalysis() {
+    // Сохраняем открытие и объём подробностей при успешном изменении данных.
+    const previousDetails = new Map([...analysisResults.querySelectorAll("details[open]")]
+      .map((node) => [node.dataset.key, node.querySelectorAll(".analysis-day").length]));
+    const previousPeriods = new Map([...analysisResults.querySelectorAll(".analysis-entry")]
+      .map((node) => [node.dataset.habitId, node.querySelectorAll(".analysis-period-result").length]));
+    analysisResults.replaceChildren();
+    const state = appliedAnalysis;
+    addText(analysisResults, `Показаны результаты: ${state.mode === "plan" ? "План" : "План / факт"}, ${displayDate(state.start)}–${displayDate(state.end)}`, "summary-label");
+    if (state.fullEnd && state.fullEnd !== state.end) addText(analysisResults, `${goalPeriods[state.period]} по сегодня. Полные границы: ${displayDate(state.start)}–${displayDate(state.fullEnd)}`, "hint");
+    if (!state.ids.length) { addText(analysisResults, data?.habits.length ? "Нет активных привычек" : "Нет привычек для анализа"); return; }
+    for (const id of state.ids) {
+      const habit = data.habits.find((entry) => entry.id === id); if (!habit) continue;
+      const section = document.createElement("section"); section.className = "analysis-entry"; analysisResults.append(section);
+      section.dataset.habitId = habit.id;
+      addText(section, `${habit.name} · ${habit.unit || "Единица не назначена"}${habit.archived ? " · Архив" : ""}`, "", "h3");
+      if (state.mode === "actual") {
+        try { const result = facts(habit, state.start, state.end); addText(section, result.count ? `Факт за период: ${numberText(result.sum)}${habit.unit ? ` ${habit.unit}` : ""}` : "Значения не внесены"); }
+        catch { addText(section, calculationError, "error"); }
+      }
+      const iterator = intersectingGoals(habit, state.start, state.end);
+      let next = iterator.next();
+      if (next.done) {
+        addText(section, "На выбранный период план не задан");
+        if (state.mode === "actual") addDays(section, habit, null, state.start, state.end, previousDetails);
+        continue;
+      }
+      function page(limit = 30) {
+        let count = 0;
+        while (!next.done && count++ < limit) {
+          const goal = next.value;
+          renderPeriod(section, habit, goal, state, previousDetails);
+          next = iterator.next();
+        }
+        if (!next.done) {
+          const button = addText(section, "Следующие периоды", "secondary", "button"); button.type = "button";
+          button.addEventListener("click", () => {
+            const position = section.children.length - 1;
+            button.remove(); page();
+            const first = section.children[position];
+            first.tabIndex = -1; first.focus();
+          });
+        }
+      }
+      page(Math.max(30, previousPeriods.get(habit.id) || 0));
+    }
+  }
+  function refreshAnalysis() {
+    if (!analysisDialog.open) return;
+    const checked = choiceIds();
+    setChoices(checked);
+    renderAnalysis();
+  }
+
   function createView(habit) {
     const item = template.content.firstElementChild.cloneNode(true);
     const goalsRoot = item.querySelector(".goals");
     const find = (selector) => item.querySelector(selector) ?? goalsRoot.querySelector(selector);
     const goalsBrowser = find(".goals-browser");
     const allGoalsButton = find(".all-goals-button");
+    find(".analysis-button").addEventListener("click", (event) => openAnalysis(event.currentTarget, [habit.id]));
     const editCurrentGoalButton = find(".edit-current-goal-button");
     const dialogAddGoal = find(".dialog-add-goal");
     let editorInDialog = false;
@@ -1082,6 +1487,7 @@
       find(".value-habit").textContent = `Привычка „${entry.name}“`;
       find(".value-date").textContent = `За ${displayDate(selectedDate)}`;
       valueForm.querySelector("label").textContent = `Фактическое значение${entry.unit ? ` (${entry.unit})` : ""}`;
+      renderIndicator(find(".habit-indicator"), entry, goal);
       refreshGoals(entry);
     }
 
@@ -1454,6 +1860,7 @@
       empty.hidden = habits.length > 0;
     }
     selectedDateText.textContent = `Результаты за ${displayDate(selectedDate)}`;
+    refreshAnalysis();
   }
 
   function load() {
@@ -1468,6 +1875,7 @@
     showError(loadError, "Не удалось загрузить значения");
     showError(formError, "Не удалось сохранить привычку");
     addButton.disabled = true;
+    document.querySelector("#analysis-button").disabled = true;
   }
 
   addButton.addEventListener("click", () => {

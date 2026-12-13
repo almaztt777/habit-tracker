@@ -14,6 +14,7 @@
         <h1>Мои привычки</h1>
         <p class="subtitle">Маленькие действия каждый день.</p>
         <div class="page-actions">
+          <button id="analysis-button" type="button" class="secondary">Анализ</button>
           <button id="add-habit-button" type="button" aria-expanded="false" aria-controls="add-panel">Добавить привычку</button>
         </div>
         <form id="date-form" class="date-form" novalidate>
@@ -77,6 +78,25 @@
       </div>
       <div id="goals-dialog-body"></div>
     </dialog>
+    <dialog id="analysis-dialog" aria-labelledby="analysis-title">
+      <div class="dialog-header">
+        <h2 id="analysis-title">Анализ</h2>
+        <button id="close-analysis" type="button" class="secondary">Закрыть</button>
+      </div>
+      <form id="analysis-form" novalidate>
+        <label for="analysis-mode">Режим</label>
+        <select id="analysis-mode" name="mode"><option value="actual">План / факт</option><option value="plan">План</option></select>
+        <fieldset id="analysis-habits" aria-describedby="analysis-error"><legend>Привычки</legend>
+          <div class="edit-actions"><button id="analysis-active" type="button" class="secondary">Все активные</button><button id="analysis-all" type="button" class="secondary">Все привычки</button></div>
+          <div id="analysis-choices"></div>
+        </fieldset>
+        <div id="analysis-period"></div>
+        <p id="analysis-bounds" class="hint" aria-live="polite"></p>
+        <p id="analysis-error" class="error" role="alert" hidden></p>
+        <div class="edit-actions"><button type="submit">Показать</button></div>
+      </form>
+      <div id="analysis-results"></div>
+    </dialog>
     <template id="habit-template">
       <li>
         <p class="habit-name"></p>
@@ -104,11 +124,13 @@
             <p class="value-error error" role="alert" hidden></p>
           </div>
         </div>
+        <div class="habit-indicator"></div>
         <div class="habit-actions">
           <button type="button" class="edit-button secondary">Изменить привычку</button>
           <button type="button" class="goal-button secondary">Добавить цель</button>
           <button type="button" class="edit-current-goal-button secondary" hidden>Изменить цель</button>
           <button type="button" class="all-goals-button secondary">Все цели</button>
+          <button type="button" class="analysis-button secondary">Анализ</button>
         </div>
         <p class="execution-hint hint" hidden>Назначьте единицу измерения</p>
         <p class="archive-hint hint" hidden>Для изменения восстановите привычку</p>
