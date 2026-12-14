@@ -548,6 +548,19 @@
   function ratioText(value, denominator) {
     return denominator > 0 ? `${numberText(finite(value / denominator * 100))}%` : null;
   }
+  function addRatio(root, value, denominator, label, detail = "") {
+    const ratio = ratioText(value, denominator);
+    if (ratio === null) return;
+    const text = `${label}: ${detail}${ratio}`;
+    addText(root, text);
+    const progress = document.createElement("progress");
+    progress.className = "result-progress";
+    progress.max = 100;
+    progress.value = Math.max(0, Math.min(100, finite(value / denominator * 100)));
+    progress.setAttribute("aria-label", text);
+    progress.setAttribute("aria-valuetext", text);
+    root.append(progress);
+  }
   function atLeast(value, target) {
     return value >= target || target - value <= Number.EPSILON * 8 * Math.max(Math.abs(value), Math.abs(target));
   }
@@ -611,8 +624,8 @@
     const value = habit.values[date];
     if (value === undefined) { addText(root, "Значение не внесено"); return; }
     addText(root, `Отклонение: ${signedText(finite(value - goal.value))} ${habit.unit}`);
-    const ratio = ratioText(value, goal.value);
-    if (ratio) addText(root, `${goal.condition === "atLeast" ? `Выполнение нормы за ${displayDate(date)}` : "Использовано дневного лимита"}: ${numberText(value)} из ${numberText(goal.value)} ${habit.unit} — ${ratio}`);
+    addRatio(root, value, goal.value, goal.condition === "atLeast" ? `Выполнение нормы за ${displayDate(date)}` : "Использовано дневного лимита",
+      `${numberText(value)} из ${numberText(goal.value)} ${habit.unit} — `);
     addText(root, inNorm(goal, value) ? goal.condition === "atLeast" ? "В норме" : "В пределах лимита" :
       goal.condition === "atLeast" ? "Норма не выполнена" : "Лимит превышен");
   }
@@ -627,8 +640,7 @@
         for (const node of [...content.children]) if (!node.textContent.startsWith("Отклонение:")) root.append(node);
       } else {
         const result = totalResult(habit, goal);
-        const ratio = ratioText(result.sum, goal.value);
-        if (ratio) addText(root, `${goal.condition === "atLeast" ? "Выполнение плана" : "Использовано лимита"}: ${ratio}`);
+        addRatio(root, result.sum, goal.value, goal.condition === "atLeast" ? "Выполнение плана" : "Использовано лимита");
         addText(root, `За полный период ${displayDate(goal.start)}–${displayDate(goal.end)}: ${result.status}`);
       }
     } catch { root.replaceChildren(); addText(root, calculationError, "error"); }
@@ -828,7 +840,7 @@
             addText(row, `Расчётный ориентир: ${numberText(guide)} ${habit.unit}. Равномерный ориентир для сравнения. Ежедневная норма не установлена`);
             if (value !== undefined) {
               addText(row, `Отклонение от ориентира: ${signedText(finite(value - guide))} ${habit.unit}`);
-              const ratio = ratioText(value, guide); if (ratio) addText(row, `Факт к ориентиру: ${ratio}`);
+              addRatio(row, value, guide, "Факт к ориентиру");
             }
           }
         } catch { addText(row, calculationError, "error"); }
@@ -869,8 +881,7 @@
         addText(section, `${complete ? "План" : "Расчётный ориентир"}: ${numberText(target)} ${habit.unit}. Факт${complete ? "" : " части"}: ${numberText(part.sum)} ${habit.unit}`);
         addText(section, `${complete ? "Отклонение" : "Отклонение от ориентира"}: ${signedText(finite(part.sum - target))} ${habit.unit}`);
         addText(section, `Заполнено ${part.count} из ${calendarDaysBetween(start, end) + 1} календарных дней`);
-        const ratio = ratioText(part.sum, target);
-        if (ratio) addText(section, `${!complete ? "Факт к ориентиру" : goal.condition === "atLeast" ? "Выполнение плана" : "Использовано лимита"}: ${ratio}`);
+        addRatio(section, part.sum, target, !complete ? "Факт к ориентиру" : goal.condition === "atLeast" ? "Выполнение плана" : "Использовано лимита");
         if (!complete) addText(section, "Равномерный ориентир для сравнения. Ежедневная норма не установлена", "hint");
         addTotalResult(section, habit, goal);
       } else {
@@ -878,7 +889,7 @@
         if (result.y) {
           addText(section, `Заполнено ${result.x} из ${result.y} запланированных дней`);
           addText(section, `Дней в норме: ${result.k} из ${result.y}. Дней с нарушением: ${result.m}`);
-          addText(section, `Доля дней в норме за ${displayDate(start)}–${displayDate(end)}: ${ratioText(result.k, result.y)}`);
+          addRatio(section, result.k, result.y, `Доля дней в норме за ${displayDate(start)}–${displayDate(end)}`);
           if (result.x < result.y) addText(section, "По внесённым данным", "hint");
         }
         addText(section, result.status);

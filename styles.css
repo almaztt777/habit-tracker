@@ -216,6 +216,22 @@ dialog::backdrop { background: #20212680; }
 .habit-indicator { flex: 1 0 100%; min-width: 0; }
 .habit-indicator:empty { display: none; }
 .habit-indicator p { margin: 0 0 8px; }
+.result-progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 8px 0 12px;
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e7e7ec;
+  color: #0058bc;
+  accent-color: #0058bc;
+}
+.result-progress::-webkit-progress-bar { background: #e7e7ec; border-radius: 12px; }
+.result-progress::-webkit-progress-value { background: #0058bc; border-radius: 12px; }
+.result-progress::-moz-progress-bar { background: #0058bc; border-radius: 12px; }
 #analysis-habits { min-width: 0; margin: 16px 0; border: 1px solid #d4d5dc; border-radius: 12px; padding: 12px; }
 #analysis-choices label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 #analysis-choices input { width: 44px; min-width: 44px; height: 44px; margin: 0; }
