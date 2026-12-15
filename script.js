@@ -86,6 +86,13 @@
     return validDate(bounds.start) && validDate(bounds.end) ? bounds : null;
   }
 
+  function periodStartError(start, period) {
+    if (validDate(start) && period === "week" && calendarDate(start).getDay() !== 1) {
+      return "Выберите понедельник — начало недели";
+    }
+    return periodBounds(start, period) ? "" : "Весь период должен находиться в пределах 0001–9999 годов";
+  }
+
   function validateGoals(goals, unit) {
     if (!Array.isArray(goals) || (goals.length > 0 && !unit.trim())) throw new Error("Некорректные цели");
     const ids = new Set();
@@ -980,6 +987,7 @@
       if (!validDate(start)) return null;
     } else start = parseDate(analysisFields.start.value, true);
     if (!start) return null;
+    if (period !== "custom" && periodStartError(start, period)) return null;
     const full = period === "custom" ? { start, end: parseDate(analysisFields.end.value, true) } : periodBounds(start, period);
     if (!full?.end || full.start > full.end) return null;
     const end = analysisFields.mode.value === "actual" && period !== "custom" && full.start <= today() && full.end > today() ? today() : full.end;
@@ -1076,9 +1084,11 @@
       (analysisChoices.querySelector("input") ?? document.querySelector("#analysis-all")).focus(); return;
     }
     if (!range) {
+      const start = parseDate(analysisFields.start.value, true);
+      const startError = start && analysisFields.period.value === "week" ? periodStartError(start, "week") : "";
       const input = periodHost.querySelector(".goal-start").hidden ? analysisFields.year :
-        !parseDate(analysisFields.start.value, true) ? analysisFields.start : analysisFields.end;
-      showError(analysisError, "Укажите существующие даты; конец периода не может быть раньше начала", input, true);
+        !start || startError ? analysisFields.start : analysisFields.end;
+      showError(analysisError, startError || "Укажите существующие даты; конец периода не может быть раньше начала", input, true);
       input.focus(); return;
     }
     if (analysisFields.mode.value === "actual" && range.end > today()) {
@@ -1452,7 +1462,7 @@
     function goalBounds() {
       const start = goalStart();
       if (!start) return null;
-      if (goalFields.period.value === "week" && calendarDate(start).getDay() !== 1) return null;
+      if (goalFields.period.value !== "custom" && periodStartError(start, goalFields.period.value)) return null;
       if (goalFields.period.value !== "custom") return periodBounds(start, goalFields.period.value);
       const end = parseDate(goalFields.end.value, true);
       return end && end >= start ? { start, end } : null;
@@ -1921,8 +1931,7 @@
       }
       const bounds = goalBounds();
       if (!bounds) {
-        showError(goalStartError, goalFields.period.value === "week" && calendarDate(start).getDay() !== 1 ?
-          "Выберите понедельник — начало недели" : "Весь период должен находиться в пределах 0001–9999 годов", goalFields.start, true);
+        showError(goalStartError, periodStartError(start, goalFields.period.value), goalFields.start, true);
         focusPeriod();
         return;
       }
