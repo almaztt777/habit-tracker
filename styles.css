@@ -240,3 +240,11 @@ dialog::backdrop { background: #20212680; }
 #analysis-results h3 { margin: 0 0 12px; }
 #analysis-results summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: #0058bc; }
 .analysis-day { padding: 12px 0; border-bottom: 1px solid #e7e7ec; }
+.sync-notice, #retained-drafts { margin-bottom: 24px; overflow-wrap: anywhere; }
+.retained-entry { border-top: 1px solid #e7e7ec; padding-top: 16px; margin-top: 16px; }
+.retained-entry textarea {
+  display: block; width: 100%; min-width: 0; min-height: 48px; resize: vertical;
+  padding: 12px 14px; margin-bottom: 12px; border: 1px solid #d4d5dc;
+  border-radius: 12px; background: #fafafb; color: inherit; font: inherit;
+}
+.retained-entry h3 { overflow-wrap: anywhere; }

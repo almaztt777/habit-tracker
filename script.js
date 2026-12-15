@@ -277,59 +277,135 @@
     return goals.map((goal) => goal.mode === "repeat" && !goal.stoppedAt ? { ...goal, stoppedAt: date } : goal);
   }
 
-  // Весь список, история и выданные ID сохраняются одной операцией.
-  // Существующий новый ключ всегда приоритетен, даже пустой или повреждённый.
+  // Модель прежняя; проверка общая для чтения, миграции и условной записи.
+  function validateData(raw, legacy = false) {
+    const source = legacy ? raw : raw?.habits;
+    if (!Array.isArray(source) || (!legacy && (raw.version !== 1 || !Array.isArray(raw.usedIds)))) {
+      throw new Error("Некорректные данные");
+    }
+    const ids = new Set();
+    const habits = source.map((habit) => {
+      if (!habit || typeof habit.id !== "string" || !habit.id || ids.has(habit.id) ||
+          typeof habit.name !== "string" || !habit.name.trim() ||
+          (habit.unit !== undefined && typeof habit.unit !== "string") ||
+          (habit.archived !== undefined && typeof habit.archived !== "boolean")) {
+        throw new Error("Некорректная привычка");
+      }
+      ids.add(habit.id);
+      const values = habit.values === undefined ? {} : habit.values;
+      if (!values || typeof values !== "object" || Array.isArray(values) ||
+          Object.entries(values).some(([date, value]) => !validDate(date) ||
+            typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
+        throw new Error("Некорректные значения");
+      }
+      const goals = validateGoals(habit.goals === undefined ? [] : habit.goals, habit.unit ?? "");
+      return { id: habit.id, name: habit.name, unit: habit.unit ?? "", archived: habit.archived ?? false, values, goals };
+    });
+    const usedIds = legacy ? [...ids] : raw.usedIds;
+    if (usedIds.some((id) => typeof id !== "string" || !id) ||
+        new Set(usedIds).size !== usedIds.length || [...ids].some((id) => !usedIds.includes(id))) {
+      throw new Error("Некорректные ID");
+    }
+    return { version: 1, habits, usedIds };
+  }
+
+  class StorageConflict extends Error {
+    constructor() {
+      super("Данные изменились в другой вкладке. Сохранение остановлено, чтобы не потерять изменения. Ваш ввод сохранён в этой вкладке.");
+    }
+  }
+
   const storage = {
+    scope: new URL(".", location.href).href,
     key: "habit-tracker.data",
     legacyKey: "habit-tracker.habits",
-    load() {
+    db: null,
+    opening: null,
+    open() {
+      if (this.db) return Promise.resolve(this.db);
+      if (!this.opening) {
+        this.opening = new Promise((resolve, reject) => {
+          const request = indexedDB.open(`habit-tracker:${this.scope}`, 1);
+          let blocked = false;
+          request.onupgradeneeded = () => request.result.createObjectStore("state");
+          request.onblocked = () => {
+            blocked = true;
+            reject(new Error("Открытие хранилища заблокировано. Закройте другие версии приложения и повторите загрузку."));
+          };
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            if (blocked) { db.close(); return; }
+            db.onversionchange = () => { db.close(); if (this.db === db) this.db = null; };
+            db.onclose = () => { if (this.db === db) this.db = null; };
+            resolve(db);
+          };
+        }).then((db) => { this.db = db; this.opening = null; return db; },
+          (error) => { this.opening = null; throw error; });
+      }
+      return this.opening;
+    },
+    validateRecord(record) {
+      if (!record || typeof record.revision !== "string" || !record.revision) {
+        throw new Error("Некорректная ревизия данных");
+      }
+      return { revision: record.revision, data: validateData(record.data) };
+    },
+    async transaction(mode, action) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction("state", mode);
+        const store = transaction.objectStore("state");
+        let result;
+        let failure;
+        transaction.oncomplete = () => resolve(result);
+        transaction.onabort = () => reject(failure ?? transaction.error ?? new Error("Операция отменена"));
+        const request = store.get("data");
+        request.onsuccess = () => {
+          try {
+            const record = request.result === undefined ? null : this.validateRecord(request.result);
+            result = action(record, store);
+          } catch (error) {
+            failure = error;
+            transaction.abort();
+          }
+        };
+      });
+    },
+    read() { return this.transaction("readonly", (record) => record); },
+    readLegacy() {
       const stored = localStorage.getItem(this.key);
       const legacy = stored === null;
       const legacyStored = legacy ? localStorage.getItem(this.legacyKey) : null;
-      const raw = legacy ? JSON.parse(legacyStored ?? "[]") : JSON.parse(stored);
-      const source = legacy ? raw : raw?.habits;
-      if (!Array.isArray(source) || (!legacy && (raw.version !== 1 || !Array.isArray(raw.usedIds)))) {
-        throw new Error("Некорректные данные");
-      }
-      const ids = new Set();
-      const habits = source.map((habit) => {
-        if (!habit || typeof habit.id !== "string" || !habit.id || ids.has(habit.id) ||
-            typeof habit.name !== "string" || !habit.name.trim() ||
-            (habit.unit !== undefined && typeof habit.unit !== "string") ||
-            (habit.archived !== undefined && typeof habit.archived !== "boolean")) {
-          throw new Error("Некорректная привычка");
-        }
-        ids.add(habit.id);
-        const values = habit.values === undefined ? {} : habit.values;
-        if (!values || typeof values !== "object" || Array.isArray(values) ||
-            Object.entries(values).some(([date, value]) => !validDate(date) ||
-              typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
-          throw new Error("Некорректные значения");
-        }
-        const goals = validateGoals(habit.goals === undefined ? [] : habit.goals, habit.unit ?? "");
-        return { id: habit.id, name: habit.name, unit: habit.unit ?? "", archived: habit.archived ?? false, values, goals };
+      const exists = stored !== null || legacyStored !== null;
+      return {
+        exists,
+        fingerprint: JSON.stringify([stored, legacyStored]),
+        data: validateData(JSON.parse(legacy ? legacyStored ?? "[]" : stored), legacy),
+      };
+    },
+    initialize(data) {
+      const candidate = { revision: crypto.randomUUID(), data: validateData(data) };
+      return this.transaction("readwrite", (record, store) => {
+        if (record) return { record, created: false };
+        store.put(candidate, "data");
+        return { record: candidate, created: true };
       });
-      const usedIds = legacy ? [...ids] : raw.usedIds;
-      if (usedIds.some((id) => typeof id !== "string" || !id) ||
-          new Set(usedIds).size !== usedIds.length || [...ids].some((id) => !usedIds.includes(id))) {
-        throw new Error("Некорректные ID");
-      }
-      const loaded = { version: 1, habits, usedIds };
-      if (legacy && legacyStored !== null) {
-        // Ошибка записи сохраняет старый ключ и не выдаёт неперенесённые данные интерфейсу.
-        this.save(loaded);
-      } else if (!legacy) {
-        this.removeLegacy();
-      }
-      return loaded;
     },
-    save(data) {
-      localStorage.setItem(this.key, JSON.stringify(data));
-      this.removeLegacy();
+    async load() {
+      const record = await this.read();
+      if (record) return { record };
+      const source = this.readLegacy();
+      if (source.exists) return { source };
+      return this.initialize(source.data);
     },
-    removeLegacy() {
-      // Ошибка очистки не отменяет выполненную запись; повторим при загрузке/сохранении.
-      try { localStorage.removeItem(this.legacyKey); } catch {}
+    save(data, revision) {
+      const candidate = { revision: crypto.randomUUID(), data: validateData(data) };
+      return this.transaction("readwrite", (record, store) => {
+        if (!record || record.revision !== revision) throw new StorageConflict();
+        store.put(candidate, "data");
+        return candidate;
+      });
     },
   };
 
@@ -366,6 +442,15 @@
   const template = document.querySelector("#habit-template");
   const views = new Map();
   let data = null;
+  let revision = null;
+  let phase = "loading";
+  let migrationSource = null;
+  let loadPending = false;
+  const migrationPanel = document.querySelector("#migration-panel");
+  const migrationSummary = document.querySelector("#migration-summary");
+  const migrationError = document.querySelector("#migration-error");
+  const retryLoadButton = document.querySelector("#retry-load");
+  const migrationButtons = [...migrationPanel.querySelectorAll("button")];
   let selectedDate = today();
   let calendarMonthDate = `${selectedDate.slice(0, 7)}-01`;
   let nextFieldId = 0;
@@ -387,14 +472,220 @@
     }
   }
 
-  function save(nextData) {
-    storage.save(nextData);
-    data = nextData;
+  function canWrite() { return phase === "ready"; }
+
+  const syncNotices = [document.querySelector(".sync-notice")];
+  for (const dialog of document.querySelectorAll("dialog")) {
+    const notice = syncNotices[0].cloneNode(true);
+    dialog.querySelector(".dialog-header").after(notice);
+    syncNotices.push(notice);
+  }
+  let refreshing = false;
+  let checking = false;
+  let checkPending = false;
+  let changesChannel = null;
+  const retainedEntries = document.querySelector("#retained-entries");
+  const retainedDrafts = new Map();
+  const analysisNames = new Map();
+
+  function showSyncNotice(message = "") {
+    for (const notice of syncNotices) {
+      notice.hidden = phase !== "stale";
+      notice.querySelector(".sync-message").textContent = phase === "stale" ? new StorageConflict().message : "";
+      notice.querySelector("button").disabled = refreshing;
+      showError(notice.querySelector(".sync-error"), message);
+    }
+  }
+
+  function markStale() {
+    phase = "stale";
+    showSyncNotice();
+  }
+
+  // Уведомления — только повод перечитать ревизию. Старое сообщение не снимает
+  // известный конфликт, а потерянное не отменяет проверку внутри записи.
+  async function checkExternalChanges() {
+    checkPending = true;
+    if (checking || refreshing || !["ready", "stale"].includes(phase)) return;
+    checking = true;
+    try {
+      while (checkPending && ["ready", "stale"].includes(phase) && !refreshing) {
+        checkPending = false;
+        const checkedRevision = revision;
+        const record = await storage.read();
+        if (!["ready", "stale"].includes(phase) || revision !== checkedRevision || refreshing) {
+          checkPending = true;
+          break;
+        }
+        if (!record || record.revision !== revision) markStale();
+      }
+    } catch {
+      if (["ready", "stale"].includes(phase)) {
+        markStale();
+        showSyncNotice("Не удалось проверить актуальность данных. Повторите загрузку.");
+      }
+    } finally {
+      checking = false;
+      if (checkPending && !refreshing && ["ready", "stale"].includes(phase)) queueMicrotask(checkExternalChanges);
+    }
+  }
+  try {
+    changesChannel = new BroadcastChannel(`habit-tracker.changes:${storage.scope}`);
+    changesChannel.addEventListener("message", (event) => {
+      if (event.data?.scope === storage.scope) void checkExternalChanges();
+    });
+  } catch { /* Проверка при записи и возврате к вкладке не зависит от канала. */ }
+  window.addEventListener("focus", () => { if (data) void checkExternalChanges(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && data) void checkExternalChanges();
+  });
+
+  function prepareRetainedDraft(snapshot, reason) {
+    const key = JSON.stringify(snapshot);
+    if (retainedDrafts.has(key)) return null;
+    const entry = document.createElement("section");
+    entry.className = "retained-entry";
+    addText(entry, `${snapshot.name} · ${snapshot.unit || "Единица не назначена"}`, "", "h3");
+    addText(entry, reason, "hint");
+    for (const [caption, value] of snapshot.fields) {
+      const label = document.createElement("label");
+      label.textContent = caption;
+      const field = document.createElement("textarea");
+      field.id = `retained-${++nextFieldId}`;
+      label.htmlFor = field.id;
+      field.readOnly = true;
+      field.rows = 2;
+      field.value = value;
+      entry.append(label, field);
+    }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary";
+    remove.textContent = "Убрать черновик";
+    remove.addEventListener("click", () => {
+      if (!window.confirm("Убрать этот несохранённый ввод? Восстановить его будет нельзя.")) return;
+      const next = entry.nextElementSibling ?? entry.previousElementSibling;
+      retainedDrafts.delete(key);
+      entry.remove();
+      document.querySelector("#retained-drafts").hidden = !retainedDrafts.size;
+      (next?.querySelector("button") ?? document.querySelector("#add-habit-button")).focus();
+    });
+    entry.append(remove);
+    return { key, entry };
+  }
+
+  async function refreshData() {
+    if (phase !== "stale" || refreshing) return;
+    refreshing = true;
+    showSyncNotice();
+    const focused = document.activeElement;
+    try {
+      const record = await storage.read();
+      if (!record) throw new Error("Нет сохранённого набора");
+      // Равные записи сохраняют и ссылку: кэши представлений не должны заново
+      // строить календарь/поиск периода и уничтожать неприменённый ввод.
+      record.data.habits = record.data.habits.map((habit) => {
+        const previous = data.habits.find((entry) => entry.id === habit.id);
+        return JSON.stringify(previous) === JSON.stringify(habit) ? previous : habit;
+      });
+      const replacements = [];
+      const snapshots = [];
+      for (const oldHabit of data.habits) {
+        const next = record.data.habits.find((entry) => entry.id === oldHabit.id);
+        if (JSON.stringify(next) === JSON.stringify(oldHabit)) continue;
+        const view = views.get(oldHabit.id);
+        const snapshot = view.snapshot();
+        if (snapshot.fields.length) {
+          const prepared = prepareRetainedDraft(snapshot, !next ? "Привычка больше не существует." :
+            next.archived !== oldHabit.archived ? "Изменился архивный статус привычки." : "Данные привычки изменились.");
+          if (prepared) snapshots.push(prepared);
+        }
+        replacements.push({ id: oldHabit.id, view, next: next ? createView(next) : null });
+      }
+      // Все чтения, проверка и подготовка копируемого ввода завершены до удаления узлов.
+      for (const { key, entry } of snapshots) {
+        retainedDrafts.set(key, entry);
+        retainedEntries.append(entry);
+      }
+      document.querySelector("#retained-drafts").hidden = !retainedDrafts.size;
+      let closedDialog = false;
+      for (const { id, view, next } of replacements) {
+        closedDialog = view.dispose() || closedDialog;
+        view.item.remove();
+        if (next) views.set(id, next); else views.delete(id);
+      }
+      for (const habit of data.habits) analysisNames.set(habit.id, habit.name);
+      data = record.data;
+      revision = record.revision;
+      phase = "ready";
+      showError(loadError);
+      render();
+      const choice = analysisDialog.open && focused?.name === "habits" ?
+        [...analysisChoices.querySelectorAll("input")].find((input) => input.value === focused.value) : null;
+      if (choice) choice.focus({ preventScroll: true });
+      else if (closedDialog || !focused?.isConnected) {
+        (analysisDialog.open ? document.querySelector("#close-analysis") :
+          goalsDialog.open ? document.querySelector("#close-goals-dialog") :
+            snapshots.length ? document.querySelector("#retained-heading") : addButton).focus();
+      } else if (!focused.closest(".sync-notice")) focused.focus({ preventScroll: true });
+      else (analysisDialog.open ? document.querySelector("#close-analysis") :
+        goalsDialog.open ? document.querySelector("#close-goals-dialog") :
+          snapshots.length ? document.querySelector("#retained-heading") : addButton).focus();
+    } catch {
+      phase = "stale";
+      showSyncNotice("Не удалось загрузить актуальные данные");
+      return;
+    } finally {
+      refreshing = false;
+      for (const notice of syncNotices) notice.querySelector("button").disabled = false;
+    }
+    showSyncNotice();
+    void checkExternalChanges();
+  }
+  for (const notice of syncNotices) notice.querySelector("button").addEventListener("click", refreshData);
+
+  function saveMessage(error, fallback) {
+    return error instanceof StorageConflict ? error.message : fallback;
+  }
+
+  // На время транзакции сохраняем исходные состояния полей и кнопок.
+  // Escape и повторная отправка не должны закрыть/очистить отправленный ввод.
+  for (const type of ["click", "submit", "keydown", "input", "change"]) {
+    document.addEventListener(type, (event) => {
+      if (phase !== "saving") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+  }
+
+  async function save(nextData) {
+    if (phase === "stale") throw new StorageConflict();
+    if (!canWrite()) throw new Error("Сохранение пока недоступно");
+    phase = "saving";
+    const focused = document.activeElement;
+    const controls = [...document.querySelectorAll("button, input, select, textarea")]
+      .map((element) => [element, element.disabled]);
+    for (const [element] of controls) element.disabled = true;
+    try {
+      const record = await storage.save(nextData, revision);
+      data = record.data;
+      revision = record.revision;
+      phase = "ready";
+      try { changesChannel?.postMessage({ scope: storage.scope, revision }); } catch { /* Signal only. */ }
+    } catch (error) {
+      phase = error instanceof StorageConflict ? "stale" : "ready";
+      if (phase === "stale") showSyncNotice();
+      throw error;
+    } finally {
+      for (const [element, disabled] of controls) element.disabled = disabled;
+      if (focused?.isConnected) focused.focus({ preventScroll: true });
+      if (checkPending) void checkExternalChanges();
+    }
     render();
   }
 
-  function updateHabit(id, transform) {
-    save({ ...data, habits: data.habits.map((habit) => habit.id === id ? transform(habit) : habit) });
+  async function updateHabit(id, transform) {
+    await save({ ...data, habits: data.habits.map((habit) => habit.id === id ? transform(habit) : habit) });
   }
 
   function createGoalCalendar(container, input, id, onSelect, isWeek = () => false) {
@@ -712,6 +1003,13 @@
   function choiceIds() { return [...analysisChoices.querySelectorAll("input:checked")].map((input) => input.value); }
   function setChoices(ids) {
     analysisChoices.replaceChildren();
+    for (const id of ids.filter((id) => !data.habits.some((habit) => habit.id === id))) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox"; input.name = "habits"; input.value = id; input.checked = true;
+      label.append(input, document.createTextNode(`${analysisNames.get(id) ?? "Выбранная привычка"} · Больше не существует`));
+      analysisChoices.append(label);
+    }
     if (!data?.habits.length) { addText(analysisChoices, "Нет привычек для анализа"); return; }
     for (const archived of [false, true]) {
       addText(analysisChoices, archived ? "Архивные" : "Активные", "summary-label");
@@ -909,7 +1207,8 @@
     if (state.fullEnd && state.fullEnd !== state.end) addText(analysisResults, `${goalPeriods[state.period]} по сегодня. Полные границы: ${displayDate(state.start)}–${displayDate(state.fullEnd)}`, "hint");
     if (!state.ids.length) { addText(analysisResults, data?.habits.length ? "Нет активных привычек" : "Нет привычек для анализа"); return; }
     for (const id of state.ids) {
-      const habit = data.habits.find((entry) => entry.id === id); if (!habit) continue;
+      const habit = data.habits.find((entry) => entry.id === id);
+      if (!habit) { addText(analysisResults, `${analysisNames.get(id) ?? "Выбранная привычка"} · Больше не существует`, "hint"); continue; }
       const section = document.createElement("section"); section.className = "analysis-entry"; analysisResults.append(section);
       section.dataset.habitId = habit.id;
       addText(section, `${habit.name} · ${habit.unit || "Единица не назначена"}${habit.archived ? " · Архив" : ""}`, "", "h3");
@@ -947,8 +1246,10 @@
   function refreshAnalysis() {
     if (!analysisDialog.open) return;
     const checked = choiceIds();
+    const focusedChoice = document.activeElement?.name === "habits" ? document.activeElement.value : null;
     setChoices(checked);
     renderAnalysis();
+    if (focusedChoice) [...analysisChoices.querySelectorAll("input")].find((input) => input.value === focusedChoice)?.focus();
   }
 
   function createView(habit) {
@@ -1408,14 +1709,15 @@
       const remove = row.querySelector(".delete-goal-button");
       remove.hidden = entry.archived;
       remove.textContent = repeated ? "Удалить повторяющуюся цель и историю планов" : "Удалить цель";
-      remove.addEventListener("click", () => {
+      remove.addEventListener("click", async () => {
+        if (!canWrite()) return;
         const plan = period ?? goal;
         if (!window.confirm(`Удалить ${repeated ? "повторяющуюся цель и историю планов, включая все прошедшие периоды" : "цель"} привычки „${current().name}“? ${goalKinds[plan.kind]}, ${goalConditions[plan.condition].toLowerCase()} ${displayValue(plan.value)} ${current().unit}${plan.kind === "daily" ? ` в день. ${goalScheduleText(plan)}` : ""}. ${goalPeriods[plan.period]}: ${displayDate(plan.start)}–${displayDate(plan.end)}. ${repeated ? "Все планы будут удалены." : "Цель будет удалена."} Фактические значения сохранятся.`)) return;
         try {
-          updateHabit(habit.id, (other) => ({ ...other, goals: other.goals.filter((other) => other.id !== goal.id) }));
+          await updateHabit(habit.id, (other) => ({ ...other, goals: other.goals.filter((other) => other.id !== goal.id) }));
           showError(goalActionError);
           (dialogAddGoal.hidden ? document.querySelector("#close-goals-dialog") : dialogAddGoal).focus();
-        } catch { showError(goalActionError, "Не удалось удалить цель"); }
+        } catch (error) { showError(goalActionError, saveMessage(error, "Не удалось удалить цель")); }
       });
       for (const [selector, direction] of [[".series-previous", -1], [".series-next", 1]]) {
         const button = row.querySelector(selector);
@@ -1430,15 +1732,16 @@
       }
       const stop = row.querySelector(".stop-series-button");
       stop.hidden = entry.archived || !repeated || Boolean(goal.stoppedAt);
-      stop.addEventListener("click", () => {
+      stop.addEventListener("click", async () => {
+        if (!canWrite()) return;
         const stopped = { ...goal, stoppedAt: today() };
         const last = seriesPeriod(stopped, seriesLastIndex(stopped));
         if (!window.confirm(`Прекратить повторение цели привычки „${current().name}“? ${last ? `Последний сохраняемый период: ${displayDate(last.start)}–${displayDate(last.end)}. ${goalSummaryText(last, current().unit)}${last.kind === "daily" ? `. ${goalScheduleText(last)}` : ""}. Полные границы и план сохранятся.` : "Все будущие периоды отменены; запись о прекращении сохранится."} Все последующие периоды и назначенные изменения отменяются. История и фактические значения сохранятся.`)) return;
         try {
-          updateHabit(habit.id, (other) => ({ ...other, goals: other.goals.map((other) => other.id === goal.id ? stopped : other) }));
+          await updateHabit(habit.id, (other) => ({ ...other, goals: other.goals.map((other) => other.id === goal.id ? stopped : other) }));
           showError(goalActionError);
           document.querySelector("#close-goals-dialog").focus();
-        } catch { showError(goalActionError, "Не удалось прекратить повторение"); }
+        } catch (error) { showError(goalActionError, saveMessage(error, "Не удалось прекратить повторение")); }
       });
       for (const button of row.querySelectorAll("button")) button.setAttribute("aria-describedby", goalActionError.id);
       return row;
@@ -1583,8 +1886,9 @@
       }
       updateGoalForm();
     });
-    goalForm.addEventListener("submit", (event) => {
+    goalForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!canWrite()) return;
       const entry = current();
       if (goalForm.hidden || entry.archived || !entry.unit.trim()) return;
       clearGoalErrors();
@@ -1594,9 +1898,9 @@
         const last = seriesPeriod(stopped, seriesLastIndex(stopped));
         if (!window.confirm(`Прекратить повторение? ${last ? `Последний действующий период: ${displayDate(last.start)}–${displayDate(last.end)}. ${goalSummaryText(last, entry.unit)}${last.kind === "daily" ? `. ${goalScheduleText(last)}` : ""}. Полные границы и план сохранятся.` : "Повторяющаяся цель ещё не началась: все будущие периоды отменяются."} Все последующие периоды и назначенные изменения отменяются. История и фактические значения сохранятся.`)) return;
         try {
-          updateHabit(entry.id, (other) => ({ ...other, goals: other.goals.map((goal) => goal.id === original.id ? stopped : goal) }));
+          await updateHabit(entry.id, (other) => ({ ...other, goals: other.goals.map((goal) => goal.id === original.id ? stopped : goal) }));
           closeGoalEditor();
-        } catch { showError(goalError, "Не удалось сохранить цель"); }
+        } catch (error) { showError(goalError, saveMessage(error, "Не удалось сохранить цель")); }
         return;
       }
       const start = goalStart();
@@ -1685,10 +1989,10 @@
         const goals = validateGoals(editingGoalId === null ? [...entry.goals, goal] :
           entry.goals.map((other) => other.id === editingGoalId ? goal : other), entry.unit);
         if (replacementWarning && !window.confirm(replacementWarning)) return;
-        updateHabit(entry.id, (other) => ({ ...other, goals }));
+        await updateHabit(entry.id, (other) => ({ ...other, goals }));
         closeGoalEditor();
-      } catch {
-        showError(goalError, "Не удалось сохранить цель");
+      } catch (error) {
+        showError(goalError, saveMessage(error, "Не удалось сохранить цель"));
       }
     });
     find(".cancel-goal-button").addEventListener("click", () => closeGoalEditor());
@@ -1707,8 +2011,9 @@
       nameField.focus();
     });
 
-    editForm.addEventListener("submit", (event) => {
+    editForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!canWrite()) return;
       const name = nameField.value.trim();
       const nextUnit = unitField.value.trim();
       if (!name) {
@@ -1728,21 +2033,21 @@
           // Замена занимает прежнее место, архив сохраняет свойства и историю.
           const habits = data.habits.flatMap((other) => other.id === entry.id ?
             [replacement, { ...entry, archived: true, goals: stopSeries(entry.goals) }] : [other]);
-          save({ ...data, habits, usedIds: [...data.usedIds, replacement.id] });
+          await save({ ...data, habits, usedIds: [...data.usedIds, replacement.id] });
           closeEditor(false);
           closeValueEditor(false);
           closeGoalEditor(false);
           views.get(replacement.id).item.querySelector(".edit-button").focus();
         } else {
-          updateHabit(entry.id, (other) => ({ ...other, name, unit: nextUnit }));
+          await updateHabit(entry.id, (other) => ({ ...other, name, unit: nextUnit }));
           closeEditor();
           if (!nextUnit) {
             closeValueEditor(false);
             closeGoalEditor(false);
           }
         }
-      } catch {
-        showError(itemError, "Не удалось сохранить привычку", nameField);
+      } catch (error) {
+        showError(itemError, saveMessage(error, "Не удалось сохранить привычку"), nameField);
       }
     });
 
@@ -1762,8 +2067,9 @@
       valueField.focus();
     });
 
-    valueForm.addEventListener("submit", (event) => {
+    valueForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!canWrite()) return;
       const entry = current();
       if (entry.archived || !entry.unit) return;
       const value = parseValue(valueField.value);
@@ -1773,10 +2079,10 @@
         return;
       }
       try {
-        updateHabit(entry.id, (other) => ({ ...other, values: { ...other.values, [selectedDate]: value } }));
+        await updateHabit(entry.id, (other) => ({ ...other, values: { ...other.values, [selectedDate]: value } }));
         closeValueEditor();
-      } catch {
-        showError(valueError, "Не удалось сохранить значение", valueField);
+      } catch (error) {
+        showError(valueError, saveMessage(error, "Не удалось сохранить значение"), valueField);
       }
     });
     find(".cancel-value-button").addEventListener("click", () => closeValueEditor());
@@ -1784,68 +2090,121 @@
       if (event.key === "Escape") { event.preventDefault(); closeValueEditor(); }
     });
 
-    deleteValueButton.addEventListener("click", () => {
+    deleteValueButton.addEventListener("click", async () => {
+
+      if (!canWrite()) return;
       const entry = current();
       const value = entry.values[selectedDate];
       if (!window.confirm(`Удалить значение привычки „${entry.name}“ за ${displayDate(selectedDate)}: ${displayValue(value)} ${entry.unit}? Удалится только результат этого дня. Другие даты и планы сохранятся.${valueDirty() ? " Несохранённое значение будет отменено." : ""}`)) return;
       try {
-        updateHabit(entry.id, (other) => {
+        await updateHabit(entry.id, (other) => {
           const values = { ...other.values };
           delete values[selectedDate];
           return { ...other, values };
         });
         closeValueEditor();
-      } catch {
-        showError(valueError, "Не удалось удалить значение");
+      } catch (error) {
+        showError(valueError, saveMessage(error, "Не удалось удалить значение"));
       }
     });
 
-    archiveButton.addEventListener("click", () => {
+    archiveButton.addEventListener("click", async () => {
+
+      if (!canWrite()) return;
       const repeating = current().goals.some((goal) => goal.mode === "repeat" && !goal.stoppedAt);
       if ((dirty() || repeating) && !window.confirm(`Переместить привычку в архив?${repeating ? " Повторение целей прекратится: текущий период сохранит полные границы и план, все будущие периоды отменятся. История и факты сохранятся. Восстановление не возобновит повторение." : ""}${dirty() ? " Несохранённые изменения будут отменены." : ""}`)) return;
       try {
-        updateHabit(habit.id, (entry) => ({ ...entry, archived: true, goals: stopSeries(entry.goals) }));
+        await updateHabit(habit.id, (entry) => ({ ...entry, archived: true, goals: stopSeries(entry.goals) }));
         closeEditor(false);
         closeValueEditor(false);
         closeGoalEditor(false);
         setArchiveOpen(true);
         restoreButton.focus();
-      } catch {
-        showError(itemError, "Не удалось архивировать привычку");
+      } catch (error) {
+        showError(itemError, saveMessage(error, "Не удалось архивировать привычку"));
       }
     });
 
-    restoreButton.addEventListener("click", () => {
+    restoreButton.addEventListener("click", async () => {
+
+      if (!canWrite()) return;
       try {
         const entry = current();
-        save({ ...data, habits: [...data.habits.filter((other) => other.id !== entry.id), { ...entry, archived: false }] });
+        await save({ ...data, habits: [...data.habits.filter((other) => other.id !== entry.id), { ...entry, archived: false }] });
         showError(itemError);
         editButton.focus();
-      } catch {
-        showError(itemError, "Не удалось восстановить привычку");
+      } catch (error) {
+        showError(itemError, saveMessage(error, "Не удалось восстановить привычку"));
       }
     });
 
-    deleteButton.addEventListener("click", () => {
+    deleteButton.addEventListener("click", async () => {
+
+      if (!canWrite()) return;
       const entry = current();
       if (!window.confirm(`Удалить привычку „${entry.name}“? Привычка, все её цели, повторяющиеся цели и вся история выполнения будут удалены без возможности восстановления.`)) return;
       const siblings = data.habits.filter((other) => other.archived === entry.archived);
       const position = siblings.findIndex((other) => other.id === entry.id);
       try {
         // Выданные ID остаются после удаления, исключая повторное использование.
-        save({ ...data, habits: data.habits.filter((other) => other.id !== entry.id) });
+        await save({ ...data, habits: data.habits.filter((other) => other.id !== entry.id) });
         const next = siblings[position + 1] ?? siblings[position - 1];
         if (next) {
           const nextItem = views.get(next.id).item;
           (entry.archived ? nextItem.querySelector(".delete-button") :
             nextItem.querySelector('.edit-form:not([hidden]) [name="name"]') ?? nextItem.querySelector(".edit-button")).focus();
         } else (entry.archived ? archiveToggle : addPanel.hidden ? addButton : nameInput).focus();
-      } catch {
-        showError(itemError, "Не удалось удалить привычку");
+      } catch (error) {
+        showError(itemError, saveMessage(error, "Не удалось удалить привычку"));
       }
     });
 
-    return { item, refresh, valueDirty, closeValueEditor };
+    function snapshot() {
+      const entry = current();
+      const fields = [];
+      if (!editForm.hidden) fields.push(["Настройки — название", nameField.value], ["Настройки — единица", unitField.value]);
+      if (!valueForm.hidden) fields.push([`Факт за ${displayDate(selectedDate)} (${entry.unit})`, valueField.value]);
+      if (dialogOpen) for (const jump of goalsRoot.querySelectorAll(".goal-jump")) {
+        if (jump.elements.date.value) fields.push([`${jump.querySelector(".jump-heading").textContent} — переход к дате`, jump.elements.date.value]);
+      }
+      if (!goalForm.hidden) {
+        const original = entry.goals.find((goal) => goal.id === editingGoalId);
+        if (original) fields.push(["Редактируемая цель", goalSummaryText(original, entry.unit)]);
+        const captions = { kind: "Вид цели", condition: "Условие", period: "Период", mode: "Повторение",
+          start: "С / дата", end: "По", value: "Значение", schedule: "Расписание", month: "Месяц", quarter: "Квартал", year: "Год" };
+        function keepGoal(draft, scope) {
+          const context = scope === "current" ? "Текущий период" : scope === "future" ? "Будущие периоды" : "Цель";
+          for (const [name, value] of Object.entries(draft.fields)) {
+            const field = goalFields[name];
+            const text = field.tagName === "SELECT" ? [...field.options].find((option) => option.value === value)?.textContent ?? value : value;
+            fields.push([`${context} — ${captions[name]}`, text]);
+          }
+          fields.push([`${context} — дни недели`, draft.days.map((checked, index) => checked ? ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"][index] : "").filter(Boolean).join(", ")]);
+        }
+        const activeScope = scopeInitials.size ? goalFields.scope.value : "once";
+        keepGoal(readGoalDraft(), activeScope);
+        for (const [scope, draft] of scopeDrafts) if (scope !== activeScope) keepGoal(draft, scope);
+        function keepPeriods(drafts, scope) {
+          for (const [period, draft] of drafts) {
+            // Вариант активного периода уже представлен точным текущим вводом.
+            if (scope === activeScope && period === selectedPeriod) continue;
+            for (const [name, value] of Object.entries(draft)) fields.push([
+              `${scope === "future" ? "Будущие периоды" : scope === "current" ? "Текущий период" : "Цель"} — ${goalPeriods[period]} — ${captions[name]}`, value]);
+          }
+        }
+        keepPeriods(periodDrafts, activeScope);
+        for (const [scope, state] of scopePeriodDrafts) if (scope !== activeScope) keepPeriods(state.drafts, scope);
+      }
+      return { id: entry.id, name: entry.name, unit: entry.unit, fields };
+    }
+    function dispose() {
+      if (!dialogOpen) return false;
+      goalsDialog.close();
+      dialogOwner = null;
+      goalsRoot.remove();
+      return true;
+    }
+    return { item, refresh, valueDirty, closeValueEditor, snapshot, dispose };
   }
 
   function render() {
@@ -1874,20 +2233,90 @@
     refreshAnalysis();
   }
 
-  function load() {
-    const loaded = storage.load();
-    data = loaded;
-    showError(loadError);
+  function applyLoaded(record, message = "") {
+    data = record.data;
+    revision = record.revision;
+    phase = "ready";
+    migrationSource = null;
+    migrationPanel.hidden = true;
+    retryLoadButton.hidden = true;
+    addButton.disabled = false;
+    document.querySelector("#analysis-button").disabled = false;
+    showError(loadError, message);
     render();
+    if (checkPending) void checkExternalChanges();
   }
 
-  try { load(); }
-  catch {
-    showError(loadError, "Не удалось загрузить значения");
-    showError(formError, "Не удалось сохранить привычку");
+  function showMigration(source, message = "") {
+    migrationSource = source;
+    phase = "migration";
+    migrationPanel.hidden = false;
+    const active = source.data.habits.filter((habit) => !habit.archived).length;
+    migrationSummary.textContent = `Активных привычек: ${active}. В архиве: ${source.data.habits.length - active}.`;
+    showError(migrationError, message);
+  }
+
+  async function load() {
+    if (loadPending || data) return;
+    loadPending = true;
+    phase = "loading";
     addButton.disabled = true;
     document.querySelector("#analysis-button").disabled = true;
+    retryLoadButton.disabled = true;
+    for (const button of migrationButtons) button.disabled = true;
+    try {
+      const loaded = await storage.load();
+      if (loaded.source) {
+        showError(loadError);
+        retryLoadButton.hidden = true;
+        showMigration(loaded.source);
+      } else applyLoaded(loaded.record);
+    } catch (error) {
+      phase = "load-error";
+      showError(loadError, error.message.startsWith("Открытие хранилища заблокировано") ? error.message : "Не удалось загрузить значения");
+      retryLoadButton.hidden = false;
+    } finally {
+      loadPending = false;
+      retryLoadButton.disabled = false;
+      for (const button of migrationButtons) button.disabled = false;
+    }
   }
+
+  async function chooseMigration(importSource) {
+    if (phase !== "migration" || loadPending) return;
+    loadPending = true;
+    retryLoadButton.disabled = true;
+    phase = "loading";
+    for (const button of migrationButtons) button.disabled = true;
+    try {
+      const existing = await storage.read();
+      if (existing) {
+        applyLoaded(existing, "Данные этой копии уже подготовлены в другой вкладке");
+        return;
+      }
+      const source = storage.readLegacy();
+      if (source.fingerprint !== migrationSource.fingerprint) {
+        if (source.exists) showMigration(source, "Прежние данные изменились. Проверьте сведения и выберите действие заново.");
+        else throw new Error("Источник больше недоступен");
+        return;
+      }
+      const loaded = await storage.initialize(importSource ? source.data : { version: 1, habits: [], usedIds: [] });
+      applyLoaded(loaded.record, loaded.created ? "" : "Данные этой копии уже подготовлены в другой вкладке");
+    } catch {
+      phase = "migration";
+      showError(migrationError, "Не удалось подготовить данные. Исходные данные сохранены; повторите попытку или загрузку.");
+      retryLoadButton.hidden = false;
+    } finally {
+      loadPending = false;
+      retryLoadButton.disabled = false;
+      for (const button of migrationButtons) button.disabled = false;
+    }
+  }
+
+  retryLoadButton.addEventListener("click", () => { void load(); });
+  document.querySelector("#import-data").addEventListener("click", () => { void chooseMigration(true); });
+  document.querySelector("#start-empty").addEventListener("click", () => { void chooseMigration(false); });
+  void load();
 
   addButton.addEventListener("click", () => {
     addPanel.hidden = false;
@@ -1904,8 +2333,9 @@
   }
   document.querySelector("#cancel-add-button").addEventListener("click", closeAddForm);
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!canWrite()) return;
     const name = nameInput.value.trim();
     if (!name) {
       showError(formError, "Введите название привычки", nameInput, true);
@@ -1913,11 +2343,10 @@
       return;
     }
     try {
-      if (!data) load();
       const habit = createHabit(name, unitInput.value.trim(), data);
-      save({ ...data, habits: [...data.habits, habit], usedIds: [...data.usedIds, habit.id] });
-    } catch {
-      showError(formError, "Не удалось сохранить привычку", nameInput);
+      await save({ ...data, habits: [...data.habits, habit], usedIds: [...data.usedIds, habit.id] });
+    } catch (error) {
+      showError(formError, saveMessage(error, "Не удалось сохранить привычку"), nameInput);
       return;
     }
     form.reset();

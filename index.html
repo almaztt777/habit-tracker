@@ -39,6 +39,29 @@
         </form>
       </header>
 
+      <section id="migration-panel" class="card" aria-labelledby="migration-heading" hidden>
+        <h2 id="migration-heading">Найдены прежние данные</h2>
+        <p id="migration-summary" class="hint"></p>
+        <p class="hint">Эти данные могут быть общими для нескольких копий приложения. Перенесите их в эту папку или начните без переноса. Исходные данные сохранятся.</p>
+        <div class="edit-actions">
+          <button id="import-data" type="button">Перенести в эту копию</button>
+          <button id="start-empty" type="button" class="secondary">Начать без переноса</button>
+        </div>
+        <p id="migration-error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section class="sync-notice card" hidden>
+        <p class="sync-message" role="alert"></p>
+        <p class="hint">Показаны прежние данные</p>
+        <button type="button" class="refresh-data">Загрузить актуальные данные</button>
+        <p class="sync-error error" role="alert" hidden></p>
+      </section>
+      <section id="retained-drafts" class="card" aria-labelledby="retained-heading" hidden>
+        <h2 id="retained-heading" tabindex="-1">Несохранённый ввод до обновления</h2>
+        <p class="hint">До закрытия или перезагрузки этой вкладки. Скопируйте нужный ввод и примените его вручную к актуальным данным.</p>
+        <div id="retained-entries"></div>
+      </section>
+
       <section id="add-panel" class="card" aria-labelledby="add-heading" hidden>
         <h2 id="add-heading">Новая привычка</h2>
         <form id="habit-form" novalidate>
@@ -59,6 +82,7 @@
         <h2 id="list-heading">Список привычек</h2>
 
         <p id="load-error" class="error" role="alert" hidden></p>
+        <button id="retry-load" type="button" class="secondary" hidden>Повторить загрузку</button>
         <p id="selected-date" class="hint"></p>
         <p id="empty-message" class="empty-message">Пока нет привычек</p>
         <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
