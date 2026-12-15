@@ -1121,7 +1121,7 @@
   }
   function addDays(root, habit, goal, start, end, previousDetails) {
     const details = document.createElement("details");
-    details.dataset.key = goal ? `${habit.id}:${goal.id}:${goal.start}` : `${habit.id}:no-plan`;
+    details.dataset.key = goal ? `${habit.id}:${goal.id}:${goal.start}` : `${habit.id}:no-plan:${start}:${end}`;
     const previous = previousDetails.get(details.dataset.key);
     details.open = previous !== undefined;
     addText(details, "По дням", "", "summary"); root.append(details);
@@ -1251,6 +1251,30 @@
         }
       }
       page(Math.max(30, previousPeriods.get(habit.id) || 0));
+      if (state.mode === "actual") {
+        // Границы правил покрывают все повторы без перебора их периодов и дней.
+        const spans = habit.goals.flatMap(goalSpans)
+          .filter((span) => span.start <= state.end && span.end >= state.start)
+          .sort((a, b) => a.start.localeCompare(b.start));
+        let start = state.start;
+        function addUncovered(end) {
+          if (start > end) return;
+          const gap = document.createElement("section"); section.append(gap);
+          addText(gap, `План не задан: ${displayDate(start)}–${displayDate(end)}`, "", "h4");
+          addDays(gap, habit, null, start, end, previousDetails);
+        }
+        for (const span of spans) {
+          if (start < span.start) {
+            const before = calendarDate(span.start); before.setDate(before.getDate() - 1);
+            addUncovered(dateKey(before));
+          }
+          // За концом выбранного диапазона следующая дата уже не нужна.
+          if (span.end >= state.end) { start = null; break; }
+          const after = calendarDate(span.end); after.setDate(after.getDate() + 1);
+          start = dateKey(after);
+        }
+        if (start) addUncovered(state.end);
+      }
     }
   }
   function refreshAnalysis() {
