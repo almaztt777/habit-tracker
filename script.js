@@ -2024,9 +2024,10 @@
       const entry = current();
       const replace = nextUnit !== entry.unit && (Object.keys(entry.values).length > 0 || entry.goals.length > 0);
       const discardGoal = goalDirty() && (replace || !nextUnit);
+      const discardValue = valueDirty() && !nextUnit;
       const repeating = entry.goals.some((goal) => goal.mode === "repeat" && !goal.stoppedAt);
       if (replace && !window.confirm(`Изменить единицу „${entry.unit || "не назначена"}“ на „${nextUnit || "не назначена"}“? Прежняя привычка „${entry.name}“, все её цели и вся история сохранятся в архиве.${repeating ? " Повторение прекратится: текущий период сохранит полные границы и план, будущие периоды отменятся. Восстановление не возобновит повторение." : ""} Будет создана новая привычка „${name}“ с новым ID, без целей и результатов.${valueDirty() ? " Несохранённое значение будет отменено." : ""}${discardGoal ? " Несохранённая цель будет отменена." : ""}`)) return;
-      if (!replace && discardGoal && !window.confirm("Убрать единицу измерения и отменить несохранённую цель?")) return;
+      if (!replace && (discardValue || discardGoal) && !window.confirm(`Убрать единицу измерения?${discardValue ? " Несохранённое значение будет отменено." : ""}${discardGoal ? " Несохранённая цель будет отменена." : ""}`)) return;
       try {
         if (replace) {
           const replacement = createHabit(name, nextUnit, data);
