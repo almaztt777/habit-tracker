@@ -48,6 +48,17 @@ h2 { margin: 0 0 20px; font-size: 20px; letter-spacing: -.02em; }
   box-shadow: 0 4px 20px #20212604;
 }
 
+.about-project { margin-top: 36px; line-height: 1.5; }
+.about-project p { margin: 0 0 16px; }
+.about-project ul { margin: 0 0 16px; padding-left: 24px; }
+.about-project li + li { margin-top: 8px; }
+.about-project a { display: inline-flex; align-items: center; min-height: 44px; color: #0058bc; overflow-wrap: anywhere; }
+.about-project a:hover { color: #004ba1; }
+.about-project a:focus-visible { outline: 3px solid #007aff; outline-offset: 3px; border-radius: 4px; }
+.about-project figure { margin: 20px 0 0; }
+.about-project img { display: block; width: 100%; height: auto; border: 1px solid #e7e7ec; border-radius: 16px; }
+.about-project figcaption { margin-top: 12px; }
+
 label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
 
 .form-row { display: flex; align-items: stretch; gap: 12px; }
