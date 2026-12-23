@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Мои привычки</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @layer theme, base, components, utilities;
+      @import "tailwindcss/theme.css" layer(theme);
+      @import "tailwindcss/utilities.css" layer(utilities);
+
+      @theme {
+      }
+    </style>
     <script src="script.js" defer></script>
   </head>
   <body>
