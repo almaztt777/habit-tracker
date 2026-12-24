@@ -1,10 +1,8 @@
 * { box-sizing: border-box; }
 
-.page-actions, .habit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.page-actions { margin-top: 24px; }
 .page-header .date-form { margin: 24px 0 0; }
 
-h2 { margin: 0 0 20px; font-size: 20px; letter-spacing: -.02em; }
+h2 { font-size: 20px; letter-spacing: -.02em; }
 
 .card {
   padding: 28px;
@@ -88,13 +86,12 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 }
 
 .habit-name { flex: 1 0 100%; min-width: 0; margin: 0; white-space: pre-wrap; font-weight: 600; }
-.habit-overview, .habit-actions, .habit-settings { flex: 1 0 100%; min-width: 0; }
+.habit-overview, .habit-settings { flex: 1 0 100%; min-width: 0; }
 .habit-overview p { margin: 0 0 8px; }
 .habit-overview p:last-child { margin-bottom: 0; }
 .summary-label { color: #626570; font-size: 14px; }
 .habit-settings { border-top: 1px solid #e7e7ec; padding-top: 16px; }
 .edit-form { flex: 1 0 100%; min-width: 0; }
-.edit-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .habit-list .error { flex: 1 0 100%; margin: 0; }
 .secondary { background: #eef3fa; color: #0058bc; }
 .secondary:hover { background: #e0eaf7; }
@@ -176,8 +173,6 @@ dialog {
   overflow-wrap: anywhere;
 }
 dialog::backdrop { background: #20212680; }
-.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-.dialog-header h2 { flex: 1 1 240px; min-width: 0; margin: 0; }
 #goals-dialog .goals { border: 0; padding: 0; }
 .goal-jump { margin: 16px 0; padding: 12px 0; border-bottom: 1px solid #e7e7ec; }
 .goal-list > li { list-style: none; }

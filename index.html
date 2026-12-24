@@ -69,7 +69,7 @@
         <p class="eyebrow m-0 mb-4 text-label tracking-[.12em] text-on-surface-variant">ШАГ ЗА ШАГОМ</p>
         <h1 class="m-0 text-display tracking-[-.04em] max-[480px]:text-headline">Мои привычки</h1>
         <p class="subtitle m-0 mt-4 text-body text-on-surface-variant">Маленькие действия каждый день.</p>
-        <div class="page-actions">
+        <div class="page-actions mt-6 flex flex-wrap gap-4">
           <button id="analysis-button" type="button" class="secondary">Анализ</button>
           <button id="add-habit-button" type="button" aria-expanded="false" aria-controls="add-panel">Добавить привычку</button>
         </div>
@@ -96,10 +96,10 @@
       </header>
 
       <section id="migration-panel" class="card" aria-labelledby="migration-heading" hidden>
-        <h2 id="migration-heading">Найдены прежние данные</h2>
+        <h2 class="m-0 mb-5" id="migration-heading">Найдены прежние данные</h2>
         <p id="migration-summary" class="hint"></p>
         <p class="hint">Эти данные могут быть общими для нескольких копий приложения. Перенесите их в эту папку или начните без переноса. Исходные данные сохранятся.</p>
-        <div class="edit-actions">
+        <div class="edit-actions mt-4 flex flex-wrap gap-4">
           <button id="import-data" type="button">Перенести в эту копию</button>
           <button id="start-empty" type="button" class="secondary">Начать без переноса</button>
         </div>
@@ -113,13 +113,13 @@
         <p class="sync-error error" role="alert" hidden></p>
       </section>
       <section id="retained-drafts" class="card" aria-labelledby="retained-heading" hidden>
-        <h2 id="retained-heading" tabindex="-1">Несохранённый ввод до обновления</h2>
+        <h2 class="m-0 mb-5" id="retained-heading" tabindex="-1">Несохранённый ввод до обновления</h2>
         <p class="hint">До закрытия или перезагрузки этой вкладки. Скопируйте нужный ввод и примените его вручную к актуальным данным.</p>
         <div id="retained-entries"></div>
       </section>
 
       <section id="add-panel" class="card" aria-labelledby="add-heading" hidden>
-        <h2 id="add-heading">Новая привычка</h2>
+        <h2 class="m-0 mb-5" id="add-heading">Новая привычка</h2>
         <form id="habit-form" novalidate>
           <label for="habit-name">Название привычки</label>
           <input id="habit-name" name="name" type="text" placeholder="Например, чтение" autocomplete="off" required aria-describedby="form-error">
@@ -135,7 +135,7 @@
       </section>
 
       <section class="habits-section" aria-labelledby="list-heading">
-        <h2 id="list-heading">Список привычек</h2>
+        <h2 class="m-0 mb-5" id="list-heading">Список привычек</h2>
 
         <p id="load-error" class="error" role="alert" hidden></p>
         <button id="retry-load" type="button" class="secondary" hidden>Повторить загрузку</button>
@@ -144,14 +144,14 @@
         <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
       <section class="habits-section" aria-labelledby="archive-heading">
-        <h2 id="archive-heading"><button id="archive-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="archive-panel">Архив</button></h2>
+        <h2 class="m-0 mb-5" id="archive-heading"><button id="archive-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="archive-panel">Архив</button></h2>
         <div id="archive-panel" hidden>
           <p id="archive-empty" class="empty-message">В архиве нет привычек</p>
           <ul id="archive-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
         </div>
       </section>
       <section class="about-project card" aria-labelledby="about-heading">
-        <h2 id="about-heading">О проекте</h2>
+        <h2 class="m-0 mb-5" id="about-heading">О проекте</h2>
         <p>Эта страница для тех, кто хочет формировать привычки и следить за своим прогрессом. Личный трекер помогает планировать небольшие действия и видеть результаты со временем.</p>
         <ul>
           <li>Создавать и редактировать привычки.</li>
@@ -166,28 +166,28 @@
       </section>
     </main>
     <dialog id="goals-dialog" aria-labelledby="goals-dialog-title">
-      <div class="dialog-header">
-        <h2 id="goals-dialog-title"></h2>
+      <div class="dialog-header mb-6 flex flex-wrap items-start justify-between gap-4">
+        <h2 class="m-0 min-w-0 flex-[1_1_240px]" id="goals-dialog-title"></h2>
         <button id="close-goals-dialog" type="button" class="secondary">Закрыть</button>
       </div>
       <div id="goals-dialog-body"></div>
     </dialog>
     <dialog id="analysis-dialog" aria-labelledby="analysis-title">
-      <div class="dialog-header">
-        <h2 id="analysis-title">Анализ</h2>
+      <div class="dialog-header mb-6 flex flex-wrap items-start justify-between gap-4">
+        <h2 class="m-0 min-w-0 flex-[1_1_240px]" id="analysis-title">Анализ</h2>
         <button id="close-analysis" type="button" class="secondary">Закрыть</button>
       </div>
       <form id="analysis-form" novalidate>
         <label for="analysis-mode">Режим</label>
         <select id="analysis-mode" name="mode"><option value="actual">План / факт</option><option value="plan">План</option></select>
         <fieldset id="analysis-habits" aria-describedby="analysis-error"><legend>Привычки</legend>
-          <div class="edit-actions"><button id="analysis-active" type="button" class="secondary">Все активные</button><button id="analysis-all" type="button" class="secondary">Все привычки</button></div>
+          <div class="edit-actions mt-4 flex flex-wrap gap-4"><button id="analysis-active" type="button" class="secondary">Все активные</button><button id="analysis-all" type="button" class="secondary">Все привычки</button></div>
           <div id="analysis-choices"></div>
         </fieldset>
         <div id="analysis-period"></div>
         <p id="analysis-bounds" class="hint" aria-live="polite"></p>
         <p id="analysis-error" class="error" role="alert" hidden></p>
-        <div class="edit-actions"><button type="submit">Показать</button></div>
+        <div class="edit-actions mt-4 flex flex-wrap gap-4"><button type="submit">Показать</button></div>
       </form>
       <div id="analysis-results"></div>
     </dialog>
@@ -210,7 +210,7 @@
               <p class="value-date hint"></p>
               <label>Фактическое значение</label>
               <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
-              <div class="edit-actions">
+              <div class="edit-actions mt-4 flex flex-wrap gap-4">
                 <button type="submit">Сохранить</button>
                 <button type="button" class="cancel-value-button secondary">Отмена</button>
               </div>
@@ -219,7 +219,7 @@
           </div>
         </div>
         <div class="habit-indicator"></div>
-        <div class="habit-actions">
+        <div class="habit-actions flex min-w-0 flex-[1_0_100%] flex-wrap gap-4">
           <button type="button" class="edit-button secondary">Изменить привычку</button>
           <button type="button" class="goal-button secondary">Добавить цель</button>
           <button type="button" class="edit-current-goal-button secondary" hidden>Изменить цель</button>
@@ -234,12 +234,12 @@
             <input name="name" type="text" autocomplete="off" required>
             <label class="unit-label">Единица измерения</label>
             <input name="unit" type="text" autocomplete="off">
-            <div class="edit-actions">
+            <div class="edit-actions mt-4 flex flex-wrap gap-4">
               <button type="submit">Сохранить</button>
               <button type="button" class="cancel-button secondary">Отмена</button>
             </div>
           </form>
-          <div class="edit-actions">
+          <div class="edit-actions mt-4 flex flex-wrap gap-4">
             <button type="button" class="archive-button secondary">В архив</button>
             <button type="button" class="restore-button secondary" hidden>Восстановить</button>
             <button type="button" class="delete-button danger">Удалить привычку</button>
@@ -359,7 +359,7 @@
             <p class="goal-edit-warning hint" hidden>Изменение цели пересчитает результаты за весь её период.</p>
             <p class="goal-application hint" aria-live="polite"></p>
             <p class="goal-error error" role="alert" hidden></p>
-            <div class="edit-actions">
+            <div class="edit-actions mt-4 flex flex-wrap gap-4">
               <button type="submit">Сохранить</button>
               <button type="button" class="cancel-goal-button secondary">Отмена</button>
             </div>
@@ -376,14 +376,14 @@
         <p class="goal-details hint"></p>
         <div class="goal-series" hidden>
           <p class="series-status hint"></p>
-          <div class="edit-actions">
+          <div class="edit-actions mt-4 flex flex-wrap gap-4">
             <button type="button" class="series-previous secondary">Предыдущий период</button>
             <button type="button" class="series-next secondary">Следующий период</button>
           </div>
           <p class="series-limit hint" hidden>Продолжение повторения невозможно: следующий полный период выходит за пределы 9999 года.</p>
           <button type="button" class="stop-series-button secondary">Прекратить повторение</button>
         </div>
-        <div class="edit-actions goal-actions">
+        <div class="edit-actions goal-actions mt-4 flex flex-wrap gap-4">
           <button type="button" class="edit-goal-button secondary">Изменить цель</button>
           <button type="button" class="delete-goal-button danger">Удалить цель</button>
         </div>
