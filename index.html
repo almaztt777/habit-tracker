@@ -134,20 +134,20 @@
         </form>
       </section>
 
-      <section class="habits-section" aria-labelledby="list-heading">
-        <h2 class="m-0 mb-5" id="list-heading">Список привычек</h2>
+      <section class="habits-section mt-8" aria-labelledby="list-heading">
+        <h2 class="m-0 mb-5 ml-1" id="list-heading">Список привычек</h2>
 
         <p id="load-error" class="error" role="alert" hidden></p>
         <button id="retry-load" type="button" class="secondary" hidden>Повторить загрузку</button>
         <p id="selected-date" class="hint"></p>
-        <p id="empty-message" class="empty-message">Пока нет привычек</p>
-        <ul id="habit-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
+        <p id="empty-message" class="empty-message m-0 rounded-card border border-dashed border-outline-variant px-6 py-8 text-center text-body text-on-surface-variant wrap-anywhere">Пока нет привычек</p>
+        <ul id="habit-list" class="habit-list m-0 list-none p-0" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
-      <section class="habits-section" aria-labelledby="archive-heading">
+      <section class="habits-section mt-8" aria-labelledby="archive-heading">
         <h2 class="m-0 mb-5" id="archive-heading"><button id="archive-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="archive-panel">Архив</button></h2>
         <div id="archive-panel" hidden>
-          <p id="archive-empty" class="empty-message">В архиве нет привычек</p>
-          <ul id="archive-list" class="habit-list" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
+          <p id="archive-empty" class="empty-message m-0 rounded-card border border-dashed border-outline-variant px-6 py-8 text-center text-body text-on-surface-variant wrap-anywhere">В архиве нет привычек</p>
+          <ul id="archive-list" class="habit-list m-0 list-none p-0" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
         </div>
       </section>
       <section class="about-project card" aria-labelledby="about-heading">
@@ -192,15 +192,15 @@
       <div id="analysis-results"></div>
     </dialog>
     <template id="habit-template">
-      <li>
-        <p class="habit-name"></p>
-        <p class="habit-unit hint"></p>
-        <div class="habit-overview">
-          <p class="current-goal-heading summary-label"></p>
-          <p class="current-goal-summary"></p>
-          <p class="execution-heading summary-label"></p>
+      <li class="mb-4 flex flex-wrap items-center gap-4 rounded-card border border-solid border-outline-variant bg-surface-container-low p-6 text-body wrap-anywhere max-[480px]:p-4">
+        <p class="habit-name m-0 min-w-0 flex-[1_0_100%] whitespace-pre-wrap font-semibold"></p>
+        <p class="habit-unit hint m-0 min-w-0 flex-[1_0_100%] text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+        <div class="habit-overview min-w-0 flex-[1_0_100%]">
+          <p class="current-goal-heading summary-label m-0 mb-2 text-label font-normal text-on-surface-variant"></p>
+          <p class="current-goal-summary m-0 mb-2"></p>
+          <p class="execution-heading summary-label m-0 mb-2 text-label font-normal text-on-surface-variant"></p>
           <div class="execution">
-            <p class="execution-summary"></p>
+            <p class="execution-summary m-0 wrap-anywhere"></p>
             <div class="execution-actions">
               <button type="button" class="value-button secondary">Внести значение</button>
               <button type="button" class="delete-value-button danger" hidden>Удалить значение</button>
@@ -227,8 +227,8 @@
           <button type="button" class="analysis-button secondary">Анализ</button>
         </div>
         <p class="execution-hint hint" hidden>Назначьте единицу измерения</p>
-        <p class="archive-hint hint" hidden>Для изменения восстановите привычку</p>
-        <div class="habit-settings" hidden>
+        <p class="archive-hint hint m-0 min-w-0 flex-[1_0_100%] text-label font-normal text-on-surface-variant wrap-anywhere" hidden>Для изменения восстановите привычку</p>
+        <div class="habit-settings min-w-0 flex-[1_0_100%] border-0 border-t border-solid border-outline-variant pt-4" hidden>
           <form class="edit-form" novalidate hidden>
             <label>Название привычки</label>
             <input name="name" type="text" autocomplete="off" required>

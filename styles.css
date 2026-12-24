@@ -57,40 +57,7 @@ button:active { background: #004ba1; }
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #007aff; outline-offset: 3px; }
 
 .error { margin: 12px 0 0; color: #b42332; font-size: 14px; line-height: 1.5; }
-.habits-section { margin-top: 36px; }
-.habits-section h2 { margin-left: 4px; }
-
-.empty-message {
-  margin: 0;
-  padding: 36px 20px;
-  border: 1px dashed #c8cbd3;
-  border-radius: 20px;
-  color: #626570;
-  text-align: center;
-}
-
-.habit-list { margin: 0; padding: 0; list-style: none; }
-
-.habit-list > li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-  padding: 20px 24px;
-  border: 1px solid #e7e7ec;
-  border-radius: 16px;
-  background: #fff;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.habit-name { flex: 1 0 100%; min-width: 0; margin: 0; white-space: pre-wrap; font-weight: 600; }
-.habit-overview, .habit-settings { flex: 1 0 100%; min-width: 0; }
-.habit-overview p { margin: 0 0 8px; }
-.habit-overview p:last-child { margin-bottom: 0; }
-.summary-label { color: #626570; font-size: 14px; }
-.habit-settings { border-top: 1px solid #e7e7ec; padding-top: 16px; }
+#analysis-dialog .summary-label { color: #626570; font-size: 14px; }
 .edit-form { flex: 1 0 100%; min-width: 0; }
 .habit-list .error { flex: 1 0 100%; margin: 0; }
 .secondary { background: #eef3fa; color: #0058bc; }
@@ -101,11 +68,15 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 .danger:active { background: #ffd0d5; }
 
 input + label { margin-top: 16px; }
-.hint { color: #626570; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-.habit-unit { flex: 1 0 100%; margin: 0; }
-.archive-hint { flex: 1 0 100%; margin: 0; }
-#archive-heading { margin-left: 0; }
-.goals .empty-message { margin: 12px 0; padding: 16px; }
+.hint:not(.habit-unit):not(.archive-hint) { color: #626570; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.goals .empty-message {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px dashed #c8cbd3;
+  border-radius: 20px;
+  color: #626570;
+  text-align: center;
+}
 .date-form { margin-bottom: 16px; }
 .date-form input { max-width: 240px; }
 .calendar-panel {
@@ -128,7 +99,6 @@ input + label { margin-top: 16px; }
 .calendar-days button[aria-pressed="true"]:hover { background: #0058bc; }
 .calendar-days button:disabled { color: #737782; background: #f5f5f7; }
 .execution { flex: 1 0 100%; min-width: 0; }
-.execution-summary { margin: 0 0 12px; overflow-wrap: anywhere; }
 .execution-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .execution-actions:not(:has(button:not([hidden]))) { display: none; }
 .value-form { margin-top: 12px; }
@@ -154,7 +124,6 @@ button:disabled { opacity: .55; cursor: default; }
 @media (max-width: 480px) {
   .card { padding: 22px 20px; }
   .form-row { flex-direction: column; }
-  .habit-list > li { padding: 18px 20px; }
   .goals .calendar-panel { width: min(336px, calc(100% + 40px)); margin-left: -20px; }
 }
 
