@@ -556,6 +556,7 @@
     addText(entry, reason, "hint");
     for (const [caption, value] of snapshot.fields) {
       const label = document.createElement("label");
+      label.className = "block mb-2 text-label";
       label.textContent = caption;
       const field = document.createElement("textarea");
       field.id = `retained-${++nextFieldId}`;
@@ -737,6 +738,7 @@
           const bounds = periodBounds(key, "week");
           const button = document.createElement("button");
           button.type = "button";
+          button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-2 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
           button.disabled = !bounds;
           button.dataset.date = key;
           button.textContent = bounds ? `${displayDate(bounds.start)}–${displayDate(bounds.end)}` :
@@ -756,6 +758,7 @@
         const date = `${monthDate.slice(0, 8)}${String(day).padStart(2, "0")}`;
         const button = document.createElement("button");
         button.type = "button";
+        button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
         button.textContent = day;
         button.dataset.date = date;
         button.setAttribute("aria-label", displayDate(date));
@@ -913,7 +916,7 @@
   function addText(root, text, className = "", tag = "p") {
     const node = document.createElement(tag);
     node.textContent = text;
-    if (className) node.className = className;
+    if (className) node.className = className === "error" ? "error m-0 mt-4 text-label font-normal text-error wrap-anywhere" : className === "summary-label" ? "summary-label text-label font-normal text-on-surface-variant" : className === "hint" ? "hint text-label font-normal text-on-surface-variant wrap-anywhere" : className;
     root.append(node);
     return node;
   }
@@ -1014,6 +1017,8 @@
     for (const id of ids.filter((id) => !data.habits.some((habit) => habit.id === id))) {
       const label = document.createElement("label");
       const input = document.createElement("input");
+      label.className = "flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere";
+      input.className = "m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
       input.type = "checkbox"; input.name = "habits"; input.value = id; input.checked = true;
       label.append(input, document.createTextNode(`${analysisNames.get(id) ?? "Выбранная привычка"} · Больше не существует`));
       analysisChoices.append(label);
@@ -1026,6 +1031,8 @@
       for (const habit of habits) {
         const label = document.createElement("label");
         const input = document.createElement("input");
+        label.className = "flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere";
+        input.className = "m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
         input.type = "checkbox"; input.name = "habits"; input.value = habit.id; input.checked = ids.includes(habit.id);
         input.setAttribute("aria-describedby", "analysis-error");
         label.append(input, document.createTextNode(`${habit.name} · ${habit.unit || "Единица не назначена"}`));
@@ -2440,6 +2447,7 @@
       const date = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       const button = document.createElement("button");
       button.type = "button";
+      button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
       button.textContent = day;
       button.dataset.date = date;
       button.setAttribute("aria-label", displayDate(date));

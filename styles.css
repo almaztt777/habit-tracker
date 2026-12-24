@@ -1,7 +1,5 @@
 * { box-sizing: border-box; }
 
-.page-header .date-form { margin: 24px 0 0; }
-
 h2 { font-size: 20px; letter-spacing: -.02em; }
 
 .card {
@@ -23,26 +21,10 @@ h2 { font-size: 20px; letter-spacing: -.02em; }
 .about-project img { display: block; width: 100%; height: auto; border: 1px solid #e7e7ec; border-radius: 16px; }
 .about-project figcaption { margin-top: 12px; }
 
-label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+button:not(.calendar-day):not(.calendar-nav) { min-height: 48px; border-radius: 12px; font: inherit; }
+button:not(.calendar-day):not(.calendar-nav) { min-width: 44px; }
 
-.form-row { display: flex; align-items: stretch; gap: 12px; }
-
-input, select, button { min-height: 48px; border-radius: 12px; font: inherit; }
-button { min-width: 44px; }
-
-input, select {
-  width: 100%;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid #d4d5dc;
-  background: #fafafb;
-  color: inherit;
-}
-
-input::placeholder { color: #737782; }
-input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #b42332; }
-
-button {
+button:not(.calendar-day):not(.calendar-nav) {
   flex-shrink: 0;
   padding: 12px 22px;
   border: 0;
@@ -52,23 +34,17 @@ button {
   cursor: pointer;
 }
 
-button:hover { background: #0058bc; }
-button:active { background: #004ba1; }
-input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #007aff; outline-offset: 3px; }
+button:hover:not(.calendar-day):not(.calendar-nav) { background: #0058bc; }
+button:active:not(.calendar-day):not(.calendar-nav) { background: #004ba1; }
+button:focus-visible:not(.calendar-day):not(.calendar-nav) { outline: 3px solid #007aff; outline-offset: 3px; }
 
-.error { margin: 12px 0 0; color: #b42332; font-size: 14px; line-height: 1.5; }
-#analysis-dialog .summary-label { color: #626570; font-size: 14px; }
-.edit-form { flex: 1 0 100%; min-width: 0; }
-.habit-list .error { flex: 1 0 100%; margin: 0; }
-.secondary { background: #eef3fa; color: #0058bc; }
-.secondary:hover { background: #e0eaf7; }
-.secondary:active { background: #d3e1f3; }
-.danger { background: #fff0f1; color: #b42332; }
-.danger:hover { background: #ffe0e3; }
-.danger:active { background: #ffd0d5; }
+.secondary:not(.calendar-day):not(.calendar-nav) { background: #eef3fa; color: #0058bc; }
+.secondary:hover:not(.calendar-day):not(.calendar-nav) { background: #e0eaf7; }
+.secondary:active:not(.calendar-day):not(.calendar-nav) { background: #d3e1f3; }
+.danger:not(.calendar-day):not(.calendar-nav) { background: #fff0f1; color: #b42332; }
+.danger:hover:not(.calendar-day):not(.calendar-nav) { background: #ffe0e3; }
+.danger:active:not(.calendar-day):not(.calendar-nav) { background: #ffd0d5; }
 
-input + label { margin-top: 16px; }
-.hint:not(.habit-unit):not(.archive-hint) { color: #626570; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .goals .empty-message {
   margin: 12px 0;
   padding: 16px;
@@ -77,54 +53,21 @@ input + label { margin-top: 16px; }
   color: #626570;
   text-align: center;
 }
-.date-form { margin-bottom: 16px; }
-.date-form input { max-width: 240px; }
-.calendar-panel {
-  width: min(100%, 336px);
-  margin-top: 12px;
-  padding: 4px;
-  border: 1px solid #d4d5dc;
-  border-radius: 16px;
-  background: #fff;
-}
-.calendar-header { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
-.calendar-header p { flex: 1; min-width: 0; margin: 0; text-align: center; font-weight: 600; }
-.calendar-header button { width: 44px; min-height: 44px; padding: 0; font-size: 24px; }
-.calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
-.calendar-weekdays { color: #626570; font-size: 12px; line-height: 28px; }
-.calendar-days button { min-height: 44px; padding: 0; border-radius: 10px; background: #fff; color: #202126; font-weight: 400; }
-.calendar-days button:hover:not(:disabled) { background: #eef3fa; }
-.calendar-days button[aria-current="date"] { box-shadow: inset 0 0 0 1px #0068dc; }
-.calendar-days button[aria-pressed="true"] { background: #0068dc; color: #fff; }
-.calendar-days button[aria-pressed="true"]:hover { background: #0058bc; }
-.calendar-days button:disabled { color: #737782; background: #f5f5f7; }
 .execution { flex: 1 0 100%; min-width: 0; }
 .execution-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .execution-actions:not(:has(button:not([hidden]))) { display: none; }
-.value-form { margin-top: 12px; }
-.value-habit, .value-date { margin: 0 0 12px; }
-.execution .error { margin-top: 12px; }
 .goals { flex: 1 0 100%; min-width: 0; border-top: 1px solid #e7e7ec; padding-top: 16px; }
 .goals h3 { margin: 0 0 12px; font-size: 16px; }
 .goal-list { margin: 0 0 16px; padding: 0; list-style: none; }
 .goal-list li + li { border-top: 1px solid #e7e7ec; margin-top: 12px; padding-top: 12px; }
 .goal-list p { margin: 4px 0; overflow-wrap: anywhere; }
-.goal-field { margin-top: 16px; min-width: 0; }
-.goal-form .error { margin-top: 12px; }
-.goal-unit { margin: 0 0 10px; }
-.goal-weekdays { min-width: 0; margin: 12px 0 0; padding: 12px; border: 1px solid #d4d5dc; border-radius: 12px; }
-.goal-weekdays legend { font-size: 14px; font-weight: 600; }
-.goal-weekdays label { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; }
-.goal-weekdays input { width: 44px; min-width: 44px; height: 44px; margin: 0; accent-color: #0068dc; }
-button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-button:disabled { opacity: .55; cursor: default; }
+button:not(.calendar-day):not(.calendar-nav) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+button:disabled:not(.calendar-day):not(.calendar-nav) { opacity: .55; cursor: default; }
 
 [hidden] { display: none !important; }
 
 @media (max-width: 480px) {
   .card { padding: 22px 20px; }
-  .form-row { flex-direction: column; }
-  .goals .calendar-panel { width: min(336px, calc(100% + 40px)); margin-left: -20px; }
 }
 
 /* Окна целей и анализа используют общие поля, кнопки и цвета карточек. */
@@ -143,14 +86,10 @@ dialog {
 }
 dialog::backdrop { background: #20212680; }
 #goals-dialog .goals { border: 0; padding: 0; }
-.goal-jump { margin: 16px 0; padding: 12px 0; border-bottom: 1px solid #e7e7ec; }
 .goal-list > li { list-style: none; }
 .goal-list > li > h3 { margin-top: 20px; }
-.week-picker { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.week-picker button { padding: 8px; }
 @media (max-width: 480px) {
   dialog { width: calc(100% - 16px); padding: 12px; }
-  #goals-dialog .calendar-panel { width: 100%; margin-left: 0; padding: 0; }
 }
 
 .habit-indicator { flex: 1 0 100%; min-width: 0; }
@@ -172,9 +111,6 @@ dialog::backdrop { background: #20212680; }
 .result-progress::-webkit-progress-bar { background: #e7e7ec; border-radius: 12px; }
 .result-progress::-webkit-progress-value { background: #0058bc; border-radius: 12px; }
 .result-progress::-moz-progress-bar { background: #0058bc; border-radius: 12px; }
-#analysis-habits { min-width: 0; margin: 16px 0; border: 1px solid #d4d5dc; border-radius: 12px; padding: 12px; }
-#analysis-choices label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-#analysis-choices input { width: 44px; min-width: 44px; height: 44px; margin: 0; }
 .analysis-entry, .analysis-period-result { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e7e7ec; }
 #analysis-results p { margin: 8px 0; }
 #analysis-results h3 { margin: 0 0 12px; }

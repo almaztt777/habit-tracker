@@ -73,73 +73,73 @@
           <button id="analysis-button" type="button" class="secondary">Анализ</button>
           <button id="add-habit-button" type="button" aria-expanded="false" aria-controls="add-panel">Добавить привычку</button>
         </div>
-        <form id="date-form" class="date-form" novalidate>
-          <label for="execution-date">Дата выполнения</label>
-          <div class="form-row">
-            <input id="execution-date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" required aria-describedby="date-error">
+        <form id="date-form" novalidate class="date-form mt-6 mb-4 [&_input]:max-w-60">
+          <label for="execution-date" class="block mb-2 text-label">Дата выполнения</label>
+          <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
+            <input id="execution-date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" required aria-describedby="date-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
             <button id="calendar-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="calendar-panel">Календарь</button>
             <button type="submit" class="secondary">Показать</button>
           </div>
-          <div id="calendar-panel" class="calendar-panel" role="group" aria-label="Выбор даты в календаре" hidden>
-            <div class="calendar-header">
-              <button id="calendar-previous" type="button" class="secondary" aria-label="Предыдущий месяц">‹</button>
-              <p id="calendar-month" aria-live="polite"></p>
-              <button id="calendar-next" type="button" class="secondary" aria-label="Следующий месяц">›</button>
+          <div id="calendar-panel" role="group" aria-label="Выбор даты в календаре" hidden class="calendar-panel max-[480px]:[.habit-list_&]:-ml-4 max-[480px]:[.habit-list_&]:w-[calc(100%+32px)] mt-4 w-full max-w-[336px] rounded-card border border-solid border-outline-variant bg-surface-container p-0">
+            <div class="calendar-header mb-2 flex items-center gap-0">
+              <button id="calendar-previous" type="button" aria-label="Предыдущий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">‹</button>
+              <p id="calendar-month" aria-live="polite" class="m-0 min-w-0 flex-1 text-center text-body font-semibold"></p>
+              <button id="calendar-next" type="button" aria-label="Следующий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">›</button>
             </div>
-            <div class="calendar-weekdays" aria-hidden="true">
+            <div aria-hidden="true" class="calendar-weekdays grid grid-cols-7 text-center text-label font-normal leading-8 text-on-surface-variant">
               <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
             </div>
-            <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
+            <div id="calendar-days" role="group" aria-labelledby="calendar-month" class="calendar-days grid grid-cols-7 text-center [&.week-picker]:grid-cols-1 [&.week-picker]:gap-2"></div>
           </div>
-          <p id="date-error" class="error" role="alert" hidden></p>
+          <p id="date-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
         </form>
       </header>
 
       <section id="migration-panel" class="card" aria-labelledby="migration-heading" hidden>
         <h2 class="m-0 mb-5" id="migration-heading">Найдены прежние данные</h2>
-        <p id="migration-summary" class="hint"></p>
-        <p class="hint">Эти данные могут быть общими для нескольких копий приложения. Перенесите их в эту папку или начните без переноса. Исходные данные сохранятся.</p>
+        <p id="migration-summary" class="hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+        <p class="hint text-label font-normal text-on-surface-variant wrap-anywhere">Эти данные могут быть общими для нескольких копий приложения. Перенесите их в эту папку или начните без переноса. Исходные данные сохранятся.</p>
         <div class="edit-actions mt-4 flex flex-wrap gap-4">
           <button id="import-data" type="button">Перенести в эту копию</button>
           <button id="start-empty" type="button" class="secondary">Начать без переноса</button>
         </div>
-        <p id="migration-error" class="error" role="alert" hidden></p>
+        <p id="migration-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
       </section>
 
       <section class="sync-notice card" hidden>
         <p class="sync-message" role="alert"></p>
-        <p class="hint">Показаны прежние данные</p>
+        <p class="hint text-label font-normal text-on-surface-variant wrap-anywhere">Показаны прежние данные</p>
         <button type="button" class="refresh-data">Загрузить актуальные данные</button>
-        <p class="sync-error error" role="alert" hidden></p>
+        <p role="alert" hidden class="sync-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
       </section>
       <section id="retained-drafts" class="card" aria-labelledby="retained-heading" hidden>
         <h2 class="m-0 mb-5" id="retained-heading" tabindex="-1">Несохранённый ввод до обновления</h2>
-        <p class="hint">До закрытия или перезагрузки этой вкладки. Скопируйте нужный ввод и примените его вручную к актуальным данным.</p>
+        <p class="hint text-label font-normal text-on-surface-variant wrap-anywhere">До закрытия или перезагрузки этой вкладки. Скопируйте нужный ввод и примените его вручную к актуальным данным.</p>
         <div id="retained-entries"></div>
       </section>
 
       <section id="add-panel" class="card" aria-labelledby="add-heading" hidden>
         <h2 class="m-0 mb-5" id="add-heading">Новая привычка</h2>
         <form id="habit-form" novalidate>
-          <label for="habit-name">Название привычки</label>
-          <input id="habit-name" name="name" type="text" placeholder="Например, чтение" autocomplete="off" required aria-describedby="form-error">
-          <label for="habit-unit">Единица измерения</label>
-          <div class="form-row">
-            <input id="habit-unit" name="unit" type="text" placeholder="Например, мин" autocomplete="off" aria-describedby="unit-hint form-error">
+          <label for="habit-name" class="block mb-2 text-label">Название привычки</label>
+          <input id="habit-name" name="name" type="text" placeholder="Например, чтение" autocomplete="off" required aria-describedby="form-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
+          <label for="habit-unit" class="block mb-2 text-label mt-4">Единица измерения</label>
+          <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
+            <input id="habit-unit" name="unit" type="text" placeholder="Например, мин" autocomplete="off" aria-describedby="unit-hint form-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
             <button type="submit">Добавить</button>
             <button id="cancel-add-button" type="button" class="secondary">Отмена</button>
           </div>
-          <p id="unit-hint" class="hint">Для внесения результатов назначьте единицу измерения.</p>
-          <p id="form-error" class="error" role="alert" hidden></p>
+          <p id="unit-hint" class="hint text-label font-normal text-on-surface-variant wrap-anywhere">Для внесения результатов назначьте единицу измерения.</p>
+          <p id="form-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
         </form>
       </section>
 
       <section class="habits-section mt-8" aria-labelledby="list-heading">
         <h2 class="m-0 mb-5 ml-1" id="list-heading">Список привычек</h2>
 
-        <p id="load-error" class="error" role="alert" hidden></p>
+        <p id="load-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
         <button id="retry-load" type="button" class="secondary" hidden>Повторить загрузку</button>
-        <p id="selected-date" class="hint"></p>
+        <p id="selected-date" class="hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
         <p id="empty-message" class="empty-message m-0 rounded-card border border-dashed border-outline-variant px-6 py-8 text-center text-body text-on-surface-variant wrap-anywhere">Пока нет привычек</p>
         <ul id="habit-list" class="habit-list m-0 list-none p-0" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
@@ -161,7 +161,7 @@
         <a href="https://github.com/almaztt777/habit-tracker" target="_blank" rel="noopener noreferrer">Репозиторий проекта на GitHub</a>
         <figure>
           <img src="images/screenshot.png" alt="Главная страница трекера «Мои привычки» с выбором даты, пустым списком привычек и кнопкой «Архив»" width="617" height="676" loading="lazy">
-          <figcaption class="hint">Главная страница трекера перед добавлением первой привычки.</figcaption>
+          <figcaption class="hint text-label font-normal text-on-surface-variant wrap-anywhere">Главная страница трекера перед добавлением первой привычки.</figcaption>
         </figure>
       </section>
     </main>
@@ -178,15 +178,15 @@
         <button id="close-analysis" type="button" class="secondary">Закрыть</button>
       </div>
       <form id="analysis-form" novalidate>
-        <label for="analysis-mode">Режим</label>
-        <select id="analysis-mode" name="mode"><option value="actual">План / факт</option><option value="plan">План</option></select>
-        <fieldset id="analysis-habits" aria-describedby="analysis-error"><legend>Привычки</legend>
+        <label for="analysis-mode" class="block mb-2 text-label">Режим</label>
+        <select id="analysis-mode" name="mode" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100"><option value="actual">План / факт</option><option value="plan">План</option></select>
+        <fieldset id="analysis-habits" aria-describedby="analysis-error" class="my-4 min-w-0 rounded-control border border-solid border-outline p-4"><legend class="block mb-2 text-label">Привычки</legend>
           <div class="edit-actions mt-4 flex flex-wrap gap-4"><button id="analysis-active" type="button" class="secondary">Все активные</button><button id="analysis-all" type="button" class="secondary">Все привычки</button></div>
           <div id="analysis-choices"></div>
         </fieldset>
         <div id="analysis-period"></div>
-        <p id="analysis-bounds" class="hint" aria-live="polite"></p>
-        <p id="analysis-error" class="error" role="alert" hidden></p>
+        <p id="analysis-bounds" aria-live="polite" class="hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+        <p id="analysis-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
         <div class="edit-actions mt-4 flex flex-wrap gap-4"><button type="submit">Показать</button></div>
       </form>
       <div id="analysis-results"></div>
@@ -205,17 +205,17 @@
               <button type="button" class="value-button secondary">Внести значение</button>
               <button type="button" class="delete-value-button danger" hidden>Удалить значение</button>
             </div>
-            <form class="value-form" novalidate hidden>
-              <p class="value-habit hint"></p>
-              <p class="value-date hint"></p>
-              <label>Фактическое значение</label>
-              <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
+            <form novalidate hidden class="value-form mt-4">
+              <p class="value-habit hint m-0 mb-4 text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+              <p class="value-date hint m-0 mb-4 text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+              <label class="block mb-2 text-label">Фактическое значение</label>
+              <input name="value" type="text" inputmode="decimal" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
               <div class="edit-actions mt-4 flex flex-wrap gap-4">
                 <button type="submit">Сохранить</button>
                 <button type="button" class="cancel-value-button secondary">Отмена</button>
               </div>
             </form>
-            <p class="value-error error" role="alert" hidden></p>
+            <p role="alert" hidden class="value-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere flex-[1_0_100%]"></p>
           </div>
         </div>
         <div class="habit-indicator"></div>
@@ -226,14 +226,14 @@
           <button type="button" class="all-goals-button secondary">Все цели</button>
           <button type="button" class="analysis-button secondary">Анализ</button>
         </div>
-        <p class="execution-hint hint" hidden>Назначьте единицу измерения</p>
+        <p hidden class="execution-hint hint text-label font-normal text-on-surface-variant wrap-anywhere">Назначьте единицу измерения</p>
         <p class="archive-hint hint m-0 min-w-0 flex-[1_0_100%] text-label font-normal text-on-surface-variant wrap-anywhere" hidden>Для изменения восстановите привычку</p>
         <div class="habit-settings min-w-0 flex-[1_0_100%] border-0 border-t border-solid border-outline-variant pt-4" hidden>
-          <form class="edit-form" novalidate hidden>
-            <label>Название привычки</label>
-            <input name="name" type="text" autocomplete="off" required>
-            <label class="unit-label">Единица измерения</label>
-            <input name="unit" type="text" autocomplete="off">
+          <form novalidate hidden class="edit-form min-w-0 flex-[1_0_100%]">
+            <label class="block mb-2 text-label">Название привычки</label>
+            <input name="name" type="text" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
+            <label class="unit-label block mb-2 text-label mt-4">Единица измерения</label>
+            <input name="unit" type="text" autocomplete="off" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
             <div class="edit-actions mt-4 flex flex-wrap gap-4">
               <button type="submit">Сохранить</button>
               <button type="button" class="cancel-button secondary">Отмена</button>
@@ -245,41 +245,41 @@
             <button type="button" class="delete-button danger">Удалить привычку</button>
           </div>
         </div>
-        <p class="item-error error" role="alert" hidden></p>
+        <p role="alert" hidden class="item-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere flex-[1_0_100%]"></p>
         <section class="goals" aria-label="Цели привычки" hidden>
           <div class="goals-browser">
-          <p class="goals-unit hint"></p>
+          <p class="goals-unit hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
           <button type="button" class="dialog-add-goal secondary">Добавить цель</button>
           <p class="goals-empty empty-message">Цели не заданы</p>
           <ul class="goal-list" hidden></ul>
           </div>
           <form class="goal-form" novalidate hidden>
             <h3 class="goal-form-heading">Новая цель</h3>
-            <p class="goal-form-habit hint"></p>
-            <div class="goal-field goal-scope" hidden>
-              <label class="goal-scope-label">Какие периоды изменить</label>
-              <select name="scope">
+            <p class="goal-form-habit hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+            <div hidden class="goal-field goal-scope mt-4 min-w-0">
+              <label class="goal-scope-label block mb-2 text-label">Какие периоды изменить</label>
+              <select name="scope" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <option value="current">Текущий и последующие периоды</option>
                 <option value="future">Только последующие периоды</option>
               </select>
             </div>
-            <div class="goal-field">
-              <label class="goal-kind-label">Вид цели</label>
-              <select name="kind">
+            <div class="goal-field mt-4 min-w-0">
+              <label class="goal-kind-label block mb-2 text-label">Вид цели</label>
+              <select name="kind" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <option value="total">Общая сумма за период</option>
                 <option value="daily">Ежедневная норма</option>
               </select>
             </div>
-            <div class="goal-field">
-              <label class="goal-condition-label">Условие</label>
-              <select name="condition">
+            <div class="goal-field mt-4 min-w-0">
+              <label class="goal-condition-label block mb-2 text-label">Условие</label>
+              <select name="condition" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <option value="atLeast">Не меньше</option>
                 <option value="atMost">Не больше</option>
               </select>
             </div>
-            <div class="goal-field">
-              <label class="goal-period-label">Период</label>
-              <select name="period">
+            <div class="goal-field mt-4 min-w-0">
+              <label class="goal-period-label block mb-2 text-label">Период</label>
+              <select name="period" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <option value="custom">Произвольный диапазон</option>
                 <option value="day">День</option>
                 <option value="week">Неделя</option>
@@ -288,83 +288,83 @@
                 <option value="year">Год</option>
               </select>
             </div>
-            <div class="goal-field goal-start">
-              <label class="goal-start-label">Начало периода</label>
-              <div class="form-row">
-                <input name="start" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required>
+            <div class="goal-field goal-start mt-4 min-w-0">
+              <label class="goal-start-label block mb-2 text-label">Начало периода</label>
+              <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
+                <input name="start" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
               </div>
               <div class="goal-calendar-host"></div>
             </div>
-            <div class="goal-field goal-end">
-              <label class="goal-end-label">Конец периода</label>
-              <div class="form-row">
-                <input name="end" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required>
+            <div class="goal-field goal-end mt-4 min-w-0">
+              <label class="goal-end-label block mb-2 text-label">Конец периода</label>
+              <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
+                <input name="end" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
               </div>
               <div class="goal-calendar-host"></div>
-              <p class="goal-end-error error" role="alert" hidden></p>
+              <p role="alert" hidden class="goal-end-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
             </div>
-            <div class="goal-field goal-month-choice" hidden>
-              <label class="goal-month-label">Месяц</label>
-              <select name="month"></select>
+            <div hidden class="goal-field goal-month-choice mt-4 min-w-0">
+              <label class="goal-month-label block mb-2 text-label">Месяц</label>
+              <select name="month" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100"></select>
             </div>
-            <div class="goal-field goal-quarter-choice" hidden>
-              <label class="goal-quarter-label">Квартал</label>
-              <select name="quarter">
+            <div hidden class="goal-field goal-quarter-choice mt-4 min-w-0">
+              <label class="goal-quarter-label block mb-2 text-label">Квартал</label>
+              <select name="quarter" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <option value="1">I квартал — январь–март</option>
                 <option value="4">II квартал — апрель–июнь</option>
                 <option value="7">III квартал — июль–сентябрь</option>
                 <option value="10">IV квартал — октябрь–декабрь</option>
               </select>
             </div>
-            <div class="goal-field goal-year-choice" hidden>
-              <label class="goal-year-label">Год (четыре цифры)</label>
-              <input name="year" type="text" inputmode="numeric" autocomplete="off" placeholder="ГГГГ">
+            <div hidden class="goal-field goal-year-choice mt-4 min-w-0">
+              <label class="goal-year-label block mb-2 text-label">Год (четыре цифры)</label>
+              <input name="year" type="text" inputmode="numeric" autocomplete="off" placeholder="ГГГГ" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
             </div>
-            <p class="goal-start-error error" role="alert" hidden></p>
-            <p class="goal-bounds hint" aria-live="polite"></p>
-            <div class="goal-field">
-              <label class="goal-value-label">План за период</label>
-              <p class="goal-unit hint"></p>
-              <input name="value" type="text" inputmode="decimal" autocomplete="off" required>
-              <p class="goal-value-error error" role="alert" hidden></p>
+            <p role="alert" hidden class="goal-start-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
+            <p aria-live="polite" class="goal-bounds hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+            <div class="goal-field mt-4 min-w-0">
+              <label class="goal-value-label block mb-2 text-label">План за период</label>
+              <p class="goal-unit hint m-0 mb-2 text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+              <input name="value" type="text" inputmode="decimal" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
+              <p role="alert" hidden class="goal-value-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
             </div>
-            <div class="goal-schedule goal-field" hidden>
-              <label class="goal-schedule-label">Расписание</label>
-              <select name="schedule">
+            <div hidden class="goal-schedule goal-field mt-4 min-w-0">
+              <label class="goal-schedule-label block mb-2 text-label">Расписание</label>
+              <select name="schedule" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <option value="everyDay">Каждый день</option>
                 <option value="weekdays">Выбранные дни недели</option>
               </select>
-              <fieldset class="goal-weekdays" hidden>
-                <legend>Дни недели</legend>
-                <label><input type="checkbox" name="days" value="1">Понедельник</label>
-                <label><input type="checkbox" name="days" value="2">Вторник</label>
-                <label><input type="checkbox" name="days" value="3">Среда</label>
-                <label><input type="checkbox" name="days" value="4">Четверг</label>
-                <label><input type="checkbox" name="days" value="5">Пятница</label>
-                <label><input type="checkbox" name="days" value="6">Суббота</label>
-                <label><input type="checkbox" name="days" value="7">Воскресенье</label>
+              <fieldset hidden class="goal-weekdays m-0 mt-4 min-w-0 rounded-control border border-solid border-outline p-4">
+                <legend class="block mb-2 text-label">Дни недели</legend>
+                <label class="flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere"><input type="checkbox" name="days" value="1" class="m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Понедельник</label>
+                <label class="flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere"><input type="checkbox" name="days" value="2" class="m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Вторник</label>
+                <label class="flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere"><input type="checkbox" name="days" value="3" class="m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Среда</label>
+                <label class="flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere"><input type="checkbox" name="days" value="4" class="m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Четверг</label>
+                <label class="flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere"><input type="checkbox" name="days" value="5" class="m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Пятница</label>
+                <label class="flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere"><input type="checkbox" name="days" value="6" class="m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Суббота</label>
+                <label class="flex min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere"><input type="checkbox" name="days" value="7" class="m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Воскресенье</label>
               </fieldset>
-              <p class="goal-schedule-error error" role="alert" hidden></p>
+              <p role="alert" hidden class="goal-schedule-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
             </div>
-            <div class="goal-field">
-              <label class="goal-mode-label">Повторение</label>
-              <select name="mode">
+            <div class="goal-field mt-4 min-w-0">
+              <label class="goal-mode-label block mb-2 text-label">Повторение</label>
+              <select name="mode" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
                 <option value="once">Разовая цель</option>
                 <option value="repeat">Повторять до отмены</option>
               </select>
             </div>
-            <p class="goal-repeat-rule hint" aria-live="polite"></p>
-            <p class="goal-edit-warning hint" hidden>Изменение цели пересчитает результаты за весь её период.</p>
-            <p class="goal-application hint" aria-live="polite"></p>
-            <p class="goal-error error" role="alert" hidden></p>
+            <p aria-live="polite" class="goal-repeat-rule hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+            <p hidden class="goal-edit-warning hint text-label font-normal text-on-surface-variant wrap-anywhere">Изменение цели пересчитает результаты за весь её период.</p>
+            <p aria-live="polite" class="goal-application hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+            <p role="alert" hidden class="goal-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
             <div class="edit-actions mt-4 flex flex-wrap gap-4">
               <button type="submit">Сохранить</button>
               <button type="button" class="cancel-goal-button secondary">Отмена</button>
             </div>
           </form>
-          <p class="goal-action-error error" role="alert" hidden></p>
+          <p role="alert" hidden class="goal-action-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
         </section>
 
       </li>
@@ -372,15 +372,15 @@
     <template id="goal-template">
       <li>
         <p class="goal-summary"></p>
-        <p class="goal-dates hint"></p>
-        <p class="goal-details hint"></p>
+        <p class="goal-dates hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+        <p class="goal-details hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
         <div class="goal-series" hidden>
-          <p class="series-status hint"></p>
+          <p class="series-status hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
           <div class="edit-actions mt-4 flex flex-wrap gap-4">
             <button type="button" class="series-previous secondary">Предыдущий период</button>
             <button type="button" class="series-next secondary">Следующий период</button>
           </div>
-          <p class="series-limit hint" hidden>Продолжение повторения невозможно: следующий полный период выходит за пределы 9999 года.</p>
+          <p hidden class="series-limit hint text-label font-normal text-on-surface-variant wrap-anywhere">Продолжение повторения невозможно: следующий полный период выходит за пределы 9999 года.</p>
           <button type="button" class="stop-series-button secondary">Прекратить повторение</button>
         </div>
         <div class="edit-actions goal-actions mt-4 flex flex-wrap gap-4">
@@ -390,29 +390,29 @@
       </li>
     </template>
     <template id="goal-jump-template">
-      <form class="goal-jump" novalidate>
-        <p class="jump-heading hint"></p>
-        <label>Перейти к дате</label>
-        <div class="form-row">
-          <input name="date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
+      <form novalidate class="goal-jump my-4 border-0 border-b border-solid border-outline-variant py-4">
+        <p class="jump-heading hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
+        <label class="block mb-2 text-label">Перейти к дате</label>
+        <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
+          <input name="date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
           <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
           <button type="submit" class="secondary">Найти период</button>
         </div>
         <div class="goal-calendar-host"></div>
-        <p class="jump-error error" role="alert" hidden></p>
+        <p role="alert" hidden class="jump-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
       </form>
     </template>
     <template id="goal-calendar-template">
-      <div class="calendar-panel" role="group" hidden>
-        <div class="calendar-header">
-          <button type="button" class="calendar-previous secondary" aria-label="Предыдущий месяц">‹</button>
-          <p class="calendar-month" aria-live="polite"></p>
-          <button type="button" class="calendar-next secondary" aria-label="Следующий месяц">›</button>
+      <div role="group" hidden class="calendar-panel max-[480px]:[.habit-list_&]:-ml-4 max-[480px]:[.habit-list_&]:w-[calc(100%+32px)] mt-4 w-full max-w-[336px] rounded-card border border-solid border-outline-variant bg-surface-container p-0">
+        <div class="calendar-header mb-2 flex items-center gap-0">
+          <button type="button" aria-label="Предыдущий месяц" class="calendar-previous secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">‹</button>
+          <p aria-live="polite" class="calendar-month m-0 min-w-0 flex-1 text-center text-body font-semibold"></p>
+          <button type="button" aria-label="Следующий месяц" class="calendar-next secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">›</button>
         </div>
-        <div class="calendar-weekdays" aria-hidden="true">
+        <div aria-hidden="true" class="calendar-weekdays grid grid-cols-7 text-center text-label font-normal leading-8 text-on-surface-variant">
           <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
         </div>
-        <div class="calendar-days" role="group"></div>
+        <div role="group" class="calendar-days grid grid-cols-7 text-center [&.week-picker]:grid-cols-1 [&.week-picker]:gap-2"></div>
       </div>
     </template>
   </body>
