@@ -568,7 +568,7 @@
     }
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "secondary";
+    remove.className = "secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface";
     remove.textContent = "Убрать черновик";
     remove.addEventListener("click", () => {
       if (!window.confirm("Убрать этот несохранённый ввод? Восстановить его будет нельзя.")) return;
@@ -738,7 +738,7 @@
           const bounds = periodBounds(key, "week");
           const button = document.createElement("button");
           button.type = "button";
-          button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-2 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
+          button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-2 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover aria-pressed:active:enabled:bg-primary-pressed disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:aria-pressed:bg-surface-container-high disabled:aria-pressed:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
           button.disabled = !bounds;
           button.dataset.date = key;
           button.textContent = bounds ? `${displayDate(bounds.start)}–${displayDate(bounds.end)}` :
@@ -758,7 +758,7 @@
         const date = `${monthDate.slice(0, 8)}${String(day).padStart(2, "0")}`;
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
+        button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover aria-pressed:active:enabled:bg-primary-pressed disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:aria-pressed:bg-surface-container-high disabled:aria-pressed:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
         button.textContent = day;
         button.dataset.date = date;
         button.setAttribute("aria-label", displayDate(date));
@@ -916,7 +916,7 @@
   function addText(root, text, className = "", tag = "p") {
     const node = document.createElement(tag);
     node.textContent = text;
-    if (className) node.className = className === "error" ? "error m-0 mt-4 text-label font-normal text-error wrap-anywhere" : className === "summary-label" ? "summary-label text-label font-normal text-on-surface-variant" : className === "hint" ? "hint text-label font-normal text-on-surface-variant wrap-anywhere" : className;
+    if (className) node.className = className === "secondary" ? "secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface" : className === "error" ? "error m-0 mt-4 text-label font-normal text-error wrap-anywhere" : className === "summary-label" ? "summary-label text-label font-normal text-on-surface-variant" : className === "hint" ? "hint text-label font-normal text-on-surface-variant wrap-anywhere" : className;
     root.append(node);
     return node;
   }
@@ -2447,7 +2447,7 @@
       const date = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
+      button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover aria-pressed:active:enabled:bg-primary-pressed disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:aria-pressed:bg-surface-container-high disabled:aria-pressed:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
       button.textContent = day;
       button.dataset.date = date;
       button.setAttribute("aria-label", displayDate(date));

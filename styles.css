@@ -21,30 +21,6 @@ h2 { font-size: 20px; letter-spacing: -.02em; }
 .about-project img { display: block; width: 100%; height: auto; border: 1px solid #e7e7ec; border-radius: 16px; }
 .about-project figcaption { margin-top: 12px; }
 
-button:not(.calendar-day):not(.calendar-nav) { min-height: 48px; border-radius: 12px; font: inherit; }
-button:not(.calendar-day):not(.calendar-nav) { min-width: 44px; }
-
-button:not(.calendar-day):not(.calendar-nav) {
-  flex-shrink: 0;
-  padding: 12px 22px;
-  border: 0;
-  background: #0068dc;
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-button:hover:not(.calendar-day):not(.calendar-nav) { background: #0058bc; }
-button:active:not(.calendar-day):not(.calendar-nav) { background: #004ba1; }
-button:focus-visible:not(.calendar-day):not(.calendar-nav) { outline: 3px solid #007aff; outline-offset: 3px; }
-
-.secondary:not(.calendar-day):not(.calendar-nav) { background: #eef3fa; color: #0058bc; }
-.secondary:hover:not(.calendar-day):not(.calendar-nav) { background: #e0eaf7; }
-.secondary:active:not(.calendar-day):not(.calendar-nav) { background: #d3e1f3; }
-.danger:not(.calendar-day):not(.calendar-nav) { background: #fff0f1; color: #b42332; }
-.danger:hover:not(.calendar-day):not(.calendar-nav) { background: #ffe0e3; }
-.danger:active:not(.calendar-day):not(.calendar-nav) { background: #ffd0d5; }
-
 .goals .empty-message {
   margin: 12px 0;
   padding: 16px;
@@ -61,9 +37,6 @@ button:focus-visible:not(.calendar-day):not(.calendar-nav) { outline: 3px solid 
 .goal-list { margin: 0 0 16px; padding: 0; list-style: none; }
 .goal-list li + li { border-top: 1px solid #e7e7ec; margin-top: 12px; padding-top: 12px; }
 .goal-list p { margin: 4px 0; overflow-wrap: anywhere; }
-button:not(.calendar-day):not(.calendar-nav) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-button:disabled:not(.calendar-day):not(.calendar-nav) { opacity: .55; cursor: default; }
-
 [hidden] { display: none !important; }
 
 @media (max-width: 480px) {

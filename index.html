@@ -70,21 +70,21 @@
         <h1 class="m-0 text-display tracking-[-.04em] max-[480px]:text-headline">Мои привычки</h1>
         <p class="subtitle m-0 mt-4 text-body text-on-surface-variant">Маленькие действия каждый день.</p>
         <div class="page-actions mt-6 flex flex-wrap gap-4">
-          <button id="analysis-button" type="button" class="secondary">Анализ</button>
-          <button id="add-habit-button" type="button" aria-expanded="false" aria-controls="add-panel">Добавить привычку</button>
+          <button id="analysis-button" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Анализ</button>
+          <button id="add-habit-button" type="button" aria-expanded="false" aria-controls="add-panel" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Добавить привычку</button>
         </div>
         <form id="date-form" novalidate class="date-form mt-6 mb-4 [&_input]:max-w-60">
           <label for="execution-date" class="block mb-2 text-label">Дата выполнения</label>
           <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
             <input id="execution-date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" required aria-describedby="date-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
-            <button id="calendar-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="calendar-panel">Календарь</button>
-            <button type="submit" class="secondary">Показать</button>
+            <button id="calendar-toggle" type="button" aria-expanded="false" aria-controls="calendar-panel" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Календарь</button>
+            <button type="submit" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Показать</button>
           </div>
           <div id="calendar-panel" role="group" aria-label="Выбор даты в календаре" hidden class="calendar-panel max-[480px]:[.habit-list_&]:-ml-4 max-[480px]:[.habit-list_&]:w-[calc(100%+32px)] mt-4 w-full max-w-[336px] rounded-card border border-solid border-outline-variant bg-surface-container p-0">
             <div class="calendar-header mb-2 flex items-center gap-0">
-              <button id="calendar-previous" type="button" aria-label="Предыдущий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">‹</button>
+              <button id="calendar-previous" type="button" aria-label="Предыдущий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">‹</button>
               <p id="calendar-month" aria-live="polite" class="m-0 min-w-0 flex-1 text-center text-body font-semibold"></p>
-              <button id="calendar-next" type="button" aria-label="Следующий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">›</button>
+              <button id="calendar-next" type="button" aria-label="Следующий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">›</button>
             </div>
             <div aria-hidden="true" class="calendar-weekdays grid grid-cols-7 text-center text-label font-normal leading-8 text-on-surface-variant">
               <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
@@ -100,8 +100,8 @@
         <p id="migration-summary" class="hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
         <p class="hint text-label font-normal text-on-surface-variant wrap-anywhere">Эти данные могут быть общими для нескольких копий приложения. Перенесите их в эту папку или начните без переноса. Исходные данные сохранятся.</p>
         <div class="edit-actions mt-4 flex flex-wrap gap-4">
-          <button id="import-data" type="button">Перенести в эту копию</button>
-          <button id="start-empty" type="button" class="secondary">Начать без переноса</button>
+          <button id="import-data" type="button" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Перенести в эту копию</button>
+          <button id="start-empty" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Начать без переноса</button>
         </div>
         <p id="migration-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
       </section>
@@ -109,7 +109,7 @@
       <section class="sync-notice card" hidden>
         <p class="sync-message" role="alert"></p>
         <p class="hint text-label font-normal text-on-surface-variant wrap-anywhere">Показаны прежние данные</p>
-        <button type="button" class="refresh-data">Загрузить актуальные данные</button>
+        <button type="button" class="refresh-data min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Загрузить актуальные данные</button>
         <p role="alert" hidden class="sync-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
       </section>
       <section id="retained-drafts" class="card" aria-labelledby="retained-heading" hidden>
@@ -126,8 +126,8 @@
           <label for="habit-unit" class="block mb-2 text-label mt-4">Единица измерения</label>
           <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
             <input id="habit-unit" name="unit" type="text" placeholder="Например, мин" autocomplete="off" aria-describedby="unit-hint form-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
-            <button type="submit">Добавить</button>
-            <button id="cancel-add-button" type="button" class="secondary">Отмена</button>
+            <button type="submit" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Добавить</button>
+            <button id="cancel-add-button" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Отмена</button>
           </div>
           <p id="unit-hint" class="hint text-label font-normal text-on-surface-variant wrap-anywhere">Для внесения результатов назначьте единицу измерения.</p>
           <p id="form-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
@@ -138,13 +138,13 @@
         <h2 class="m-0 mb-5 ml-1" id="list-heading">Список привычек</h2>
 
         <p id="load-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
-        <button id="retry-load" type="button" class="secondary" hidden>Повторить загрузку</button>
+        <button id="retry-load" type="button" hidden class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Повторить загрузку</button>
         <p id="selected-date" class="hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
         <p id="empty-message" class="empty-message m-0 rounded-card border border-dashed border-outline-variant px-6 py-8 text-center text-body text-on-surface-variant wrap-anywhere">Пока нет привычек</p>
         <ul id="habit-list" class="habit-list m-0 list-none p-0" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
       </section>
       <section class="habits-section mt-8" aria-labelledby="archive-heading">
-        <h2 class="m-0 mb-5" id="archive-heading"><button id="archive-toggle" type="button" class="secondary" aria-expanded="false" aria-controls="archive-panel">Архив</button></h2>
+        <h2 class="m-0 mb-5" id="archive-heading"><button id="archive-toggle" type="button" aria-expanded="false" aria-controls="archive-panel" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Архив</button></h2>
         <div id="archive-panel" hidden>
           <p id="archive-empty" class="empty-message m-0 rounded-card border border-dashed border-outline-variant px-6 py-8 text-center text-body text-on-surface-variant wrap-anywhere">В архиве нет привычек</p>
           <ul id="archive-list" class="habit-list m-0 list-none p-0" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
@@ -168,26 +168,26 @@
     <dialog id="goals-dialog" aria-labelledby="goals-dialog-title">
       <div class="dialog-header mb-6 flex flex-wrap items-start justify-between gap-4">
         <h2 class="m-0 min-w-0 flex-[1_1_240px]" id="goals-dialog-title"></h2>
-        <button id="close-goals-dialog" type="button" class="secondary">Закрыть</button>
+        <button id="close-goals-dialog" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Закрыть</button>
       </div>
       <div id="goals-dialog-body"></div>
     </dialog>
     <dialog id="analysis-dialog" aria-labelledby="analysis-title">
       <div class="dialog-header mb-6 flex flex-wrap items-start justify-between gap-4">
         <h2 class="m-0 min-w-0 flex-[1_1_240px]" id="analysis-title">Анализ</h2>
-        <button id="close-analysis" type="button" class="secondary">Закрыть</button>
+        <button id="close-analysis" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Закрыть</button>
       </div>
       <form id="analysis-form" novalidate>
         <label for="analysis-mode" class="block mb-2 text-label">Режим</label>
         <select id="analysis-mode" name="mode" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100"><option value="actual">План / факт</option><option value="plan">План</option></select>
         <fieldset id="analysis-habits" aria-describedby="analysis-error" class="my-4 min-w-0 rounded-control border border-solid border-outline p-4"><legend class="block mb-2 text-label">Привычки</legend>
-          <div class="edit-actions mt-4 flex flex-wrap gap-4"><button id="analysis-active" type="button" class="secondary">Все активные</button><button id="analysis-all" type="button" class="secondary">Все привычки</button></div>
+          <div class="edit-actions mt-4 flex flex-wrap gap-4"><button id="analysis-active" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Все активные</button><button id="analysis-all" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Все привычки</button></div>
           <div id="analysis-choices"></div>
         </fieldset>
         <div id="analysis-period"></div>
         <p id="analysis-bounds" aria-live="polite" class="hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
         <p id="analysis-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
-        <div class="edit-actions mt-4 flex flex-wrap gap-4"><button type="submit">Показать</button></div>
+        <div class="edit-actions mt-4 flex flex-wrap gap-4"><button type="submit" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Показать</button></div>
       </form>
       <div id="analysis-results"></div>
     </dialog>
@@ -202,8 +202,8 @@
           <div class="execution">
             <p class="execution-summary m-0 wrap-anywhere"></p>
             <div class="execution-actions">
-              <button type="button" class="value-button secondary">Внести значение</button>
-              <button type="button" class="delete-value-button danger" hidden>Удалить значение</button>
+              <button type="button" class="value-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Внести значение</button>
+              <button type="button" hidden class="delete-value-button danger min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-error-container text-on-error-container hover:enabled:bg-error hover:enabled:text-on-error active:enabled:bg-on-error-container active:enabled:text-error-container">Удалить значение</button>
             </div>
             <form novalidate hidden class="value-form mt-4">
               <p class="value-habit hint m-0 mb-4 text-label font-normal text-on-surface-variant wrap-anywhere"></p>
@@ -211,8 +211,8 @@
               <label class="block mb-2 text-label">Фактическое значение</label>
               <input name="value" type="text" inputmode="decimal" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
               <div class="edit-actions mt-4 flex flex-wrap gap-4">
-                <button type="submit">Сохранить</button>
-                <button type="button" class="cancel-value-button secondary">Отмена</button>
+                <button type="submit" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Сохранить</button>
+                <button type="button" class="cancel-value-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Отмена</button>
               </div>
             </form>
             <p role="alert" hidden class="value-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere flex-[1_0_100%]"></p>
@@ -220,11 +220,11 @@
         </div>
         <div class="habit-indicator"></div>
         <div class="habit-actions flex min-w-0 flex-[1_0_100%] flex-wrap gap-4">
-          <button type="button" class="edit-button secondary">Изменить привычку</button>
-          <button type="button" class="goal-button secondary">Добавить цель</button>
-          <button type="button" class="edit-current-goal-button secondary" hidden>Изменить цель</button>
-          <button type="button" class="all-goals-button secondary">Все цели</button>
-          <button type="button" class="analysis-button secondary">Анализ</button>
+          <button type="button" class="edit-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Изменить привычку</button>
+          <button type="button" class="goal-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Добавить цель</button>
+          <button type="button" hidden class="edit-current-goal-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Изменить цель</button>
+          <button type="button" class="all-goals-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Все цели</button>
+          <button type="button" class="analysis-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Анализ</button>
         </div>
         <p hidden class="execution-hint hint text-label font-normal text-on-surface-variant wrap-anywhere">Назначьте единицу измерения</p>
         <p class="archive-hint hint m-0 min-w-0 flex-[1_0_100%] text-label font-normal text-on-surface-variant wrap-anywhere" hidden>Для изменения восстановите привычку</p>
@@ -235,21 +235,21 @@
             <label class="unit-label block mb-2 text-label mt-4">Единица измерения</label>
             <input name="unit" type="text" autocomplete="off" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
             <div class="edit-actions mt-4 flex flex-wrap gap-4">
-              <button type="submit">Сохранить</button>
-              <button type="button" class="cancel-button secondary">Отмена</button>
+              <button type="submit" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Сохранить</button>
+              <button type="button" class="cancel-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Отмена</button>
             </div>
           </form>
           <div class="edit-actions mt-4 flex flex-wrap gap-4">
-            <button type="button" class="archive-button secondary">В архив</button>
-            <button type="button" class="restore-button secondary" hidden>Восстановить</button>
-            <button type="button" class="delete-button danger">Удалить привычку</button>
+            <button type="button" class="archive-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">В архив</button>
+            <button type="button" hidden class="restore-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Восстановить</button>
+            <button type="button" class="delete-button danger min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-error-container text-on-error-container hover:enabled:bg-error hover:enabled:text-on-error active:enabled:bg-on-error-container active:enabled:text-error-container">Удалить привычку</button>
           </div>
         </div>
         <p role="alert" hidden class="item-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere flex-[1_0_100%]"></p>
         <section class="goals" aria-label="Цели привычки" hidden>
           <div class="goals-browser">
           <p class="goals-unit hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
-          <button type="button" class="dialog-add-goal secondary">Добавить цель</button>
+          <button type="button" class="dialog-add-goal secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Добавить цель</button>
           <p class="goals-empty empty-message">Цели не заданы</p>
           <ul class="goal-list" hidden></ul>
           </div>
@@ -292,7 +292,7 @@
               <label class="goal-start-label block mb-2 text-label">Начало периода</label>
               <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
                 <input name="start" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
-                <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
+                <button type="button" aria-expanded="false" class="goal-calendar-toggle secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Календарь</button>
               </div>
               <div class="goal-calendar-host"></div>
             </div>
@@ -300,7 +300,7 @@
               <label class="goal-end-label block mb-2 text-label">Конец периода</label>
               <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
                 <input name="end" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" required class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
-                <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
+                <button type="button" aria-expanded="false" class="goal-calendar-toggle secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Календарь</button>
               </div>
               <div class="goal-calendar-host"></div>
               <p role="alert" hidden class="goal-end-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
@@ -360,8 +360,8 @@
             <p aria-live="polite" class="goal-application hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
             <p role="alert" hidden class="goal-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
             <div class="edit-actions mt-4 flex flex-wrap gap-4">
-              <button type="submit">Сохранить</button>
-              <button type="button" class="cancel-goal-button secondary">Отмена</button>
+              <button type="submit" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Сохранить</button>
+              <button type="button" class="cancel-goal-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Отмена</button>
             </div>
           </form>
           <p role="alert" hidden class="goal-action-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
@@ -377,15 +377,15 @@
         <div class="goal-series" hidden>
           <p class="series-status hint text-label font-normal text-on-surface-variant wrap-anywhere"></p>
           <div class="edit-actions mt-4 flex flex-wrap gap-4">
-            <button type="button" class="series-previous secondary">Предыдущий период</button>
-            <button type="button" class="series-next secondary">Следующий период</button>
+            <button type="button" class="series-previous secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Предыдущий период</button>
+            <button type="button" class="series-next secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Следующий период</button>
           </div>
           <p hidden class="series-limit hint text-label font-normal text-on-surface-variant wrap-anywhere">Продолжение повторения невозможно: следующий полный период выходит за пределы 9999 года.</p>
-          <button type="button" class="stop-series-button secondary">Прекратить повторение</button>
+          <button type="button" class="stop-series-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Прекратить повторение</button>
         </div>
         <div class="edit-actions goal-actions mt-4 flex flex-wrap gap-4">
-          <button type="button" class="edit-goal-button secondary">Изменить цель</button>
-          <button type="button" class="delete-goal-button danger">Удалить цель</button>
+          <button type="button" class="edit-goal-button secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Изменить цель</button>
+          <button type="button" class="delete-goal-button danger min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-error-container text-on-error-container hover:enabled:bg-error hover:enabled:text-on-error active:enabled:bg-on-error-container active:enabled:text-error-container">Удалить цель</button>
         </div>
       </li>
     </template>
@@ -395,8 +395,8 @@
         <label class="block mb-2 text-label">Перейти к дате</label>
         <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
           <input name="date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
-          <button type="button" class="goal-calendar-toggle secondary" aria-expanded="false">Календарь</button>
-          <button type="submit" class="secondary">Найти период</button>
+          <button type="button" aria-expanded="false" class="goal-calendar-toggle secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Календарь</button>
+          <button type="submit" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Найти период</button>
         </div>
         <div class="goal-calendar-host"></div>
         <p role="alert" hidden class="jump-error error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
@@ -405,9 +405,9 @@
     <template id="goal-calendar-template">
       <div role="group" hidden class="calendar-panel max-[480px]:[.habit-list_&]:-ml-4 max-[480px]:[.habit-list_&]:w-[calc(100%+32px)] mt-4 w-full max-w-[336px] rounded-card border border-solid border-outline-variant bg-surface-container p-0">
         <div class="calendar-header mb-2 flex items-center gap-0">
-          <button type="button" aria-label="Предыдущий месяц" class="calendar-previous secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">‹</button>
+          <button type="button" aria-label="Предыдущий месяц" class="calendar-previous secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">‹</button>
           <p aria-live="polite" class="calendar-month m-0 min-w-0 flex-1 text-center text-body font-semibold"></p>
-          <button type="button" aria-label="Следующий месяц" class="calendar-next secondary calendar-nav h-11 min-h-11 w-11 min-w-11 shrink-0 rounded-control border-0 bg-secondary-container p-0 font-sans text-title text-on-secondary-container hover:bg-primary-container active:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100">›</button>
+          <button type="button" aria-label="Следующий месяц" class="calendar-next secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">›</button>
         </div>
         <div aria-hidden="true" class="calendar-weekdays grid grid-cols-7 text-center text-label font-normal leading-8 text-on-surface-variant">
           <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
