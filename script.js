@@ -551,7 +551,7 @@
     const key = JSON.stringify(snapshot);
     if (retainedDrafts.has(key)) return null;
     const entry = document.createElement("section");
-    entry.className = "retained-entry";
+    entry.className = "retained-entry mt-4 border-0 border-t border-solid border-outline-variant pt-4 [&_h3]:m-0 [&_h3]:mb-4 [&_h3]:text-title [&_h3]:wrap-anywhere";
     addText(entry, `${snapshot.name} · ${snapshot.unit || "Единица не назначена"}`, "", "h3");
     addText(entry, reason, "hint");
     for (const [caption, value] of snapshot.fields) {
@@ -559,6 +559,7 @@
       label.className = "block mb-2 text-label";
       label.textContent = caption;
       const field = document.createElement("textarea");
+      field.className = "mb-4 block min-h-12 w-full min-w-0 resize-y rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
       field.id = `retained-${++nextFieldId}`;
       label.htmlFor = field.id;
       field.readOnly = true;
@@ -855,7 +856,7 @@
     const text = `${label}: ${detail}${ratio}`;
     addText(root, text);
     const progress = document.createElement("progress");
-    progress.className = "result-progress";
+    progress.className = "result-progress mt-2 mb-4 block h-3 w-full appearance-none overflow-hidden rounded-control border-0 bg-outline-variant text-primary accent-primary [&::-webkit-progress-bar]:rounded-control [&::-webkit-progress-bar]:bg-outline-variant [&::-webkit-progress-value]:rounded-control [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:rounded-control [&::-moz-progress-bar]:bg-primary";
     progress.max = 100;
     progress.value = Math.max(0, Math.min(100, finite(value / denominator * 100)));
     progress.setAttribute("aria-label", text);
@@ -916,7 +917,7 @@
   function addText(root, text, className = "", tag = "p") {
     const node = document.createElement(tag);
     node.textContent = text;
-    if (className) node.className = className === "secondary" ? "secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface" : className === "error" ? "error m-0 mt-4 text-label font-normal text-error wrap-anywhere" : className === "summary-label" ? "summary-label text-label font-normal text-on-surface-variant" : className === "hint" ? "hint text-label font-normal text-on-surface-variant wrap-anywhere" : className;
+    if (className) node.className = className === "secondary" ? "secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface" : className === "error" ? "error m-0 mt-4 text-label font-normal text-error wrap-anywhere" : className === "summary-label" ? "summary-label text-label font-normal text-on-surface-variant" : className === "hint" ? "hint my-4 text-label font-normal text-on-surface-variant wrap-anywhere" : className;
     root.append(node);
     return node;
   }
@@ -1139,7 +1140,7 @@
       while (cursor <= end && count++ < limit) {
         const date = cursor;
         const next = calendarDate(date); next.setDate(next.getDate() + 1); cursor = dateKey(next);
-        const row = document.createElement("div"); row.className = "analysis-day"; body.append(row);
+        const row = document.createElement("div"); row.className = "analysis-day border-0 border-b border-solid border-outline-variant py-4"; body.append(row);
         try {
           addText(row, displayDate(date));
           const value = habit.values[date];
@@ -1173,7 +1174,7 @@
     details.addEventListener("toggle", () => { if (details.open && !body.children.length) page(previous || 31); });
   }
   function renderPeriod(root, habit, goal, state, previousDetails) {
-    const section = document.createElement("section"); section.className = "analysis-period-result"; root.append(section);
+    const section = document.createElement("section"); section.className = "analysis-period-result mt-6 border-0 border-t border-solid border-outline-variant pt-4"; root.append(section);
     const start = goal.start > state.start ? goal.start : state.start;
     const end = goal.end < state.end ? goal.end : state.end;
     addText(section, `${goalKinds[goal.kind]} · ${goalConditions[goal.condition]} ${displayValue(goal.value)} ${habit.unit}${goal.kind === "daily" ? " в день" : ""}`, "", "h4");
@@ -1226,7 +1227,7 @@
     for (const id of state.ids) {
       const habit = data.habits.find((entry) => entry.id === id);
       if (!habit) { addText(analysisResults, `${analysisNames.get(id) ?? "Выбранная привычка"} · Больше не существует`, "hint"); continue; }
-      const section = document.createElement("section"); section.className = "analysis-entry"; analysisResults.append(section);
+      const section = document.createElement("section"); section.className = "analysis-entry mt-6 border-0 border-t border-solid border-outline-variant pt-4"; analysisResults.append(section);
       section.dataset.habitId = habit.id;
       addText(section, `${habit.name} · ${habit.unit || "Единица не назначена"}${habit.archived ? " · Архив" : ""}`, "", "h3");
       if (state.mode === "actual") {
@@ -1647,10 +1648,10 @@
         const heading = document.createElement("h3");
         heading.textContent = name;
         const empty = document.createElement("p");
-        empty.className = "empty-message";
+        empty.className = "empty-message my-4 rounded-card border border-dashed border-outline-variant p-4 text-center text-body text-on-surface-variant wrap-anywhere";
         empty.textContent = "Нет целей";
         const rows = document.createElement("ul");
-        rows.className = "goal-list";
+        rows.className = "goal-list m-0 mb-4 list-none p-0 [&>li+li]:mt-4 [&>li+li]:border-0 [&>li+li]:border-t [&>li+li]:border-solid [&>li+li]:border-outline-variant [&>li+li]:pt-4 [&_p]:my-2 [&_p]:wrap-anywhere [&>li>h3]:mt-6";
         group.append(heading, empty, rows);
         groups.set(name, { group, empty, rows, entries: [] });
       }
