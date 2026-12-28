@@ -63,32 +63,32 @@
     <script src="script.js" defer></script>
   </head>
   <body class="m-0 [&:has(dialog[open])]:overflow-hidden">
-    <main class="app mx-auto w-full max-w-[720px] px-6 py-16 max-[480px]:py-10">
+    <main class="app mx-auto w-full max-w-[720px] px-4 py-10 sm:px-6 md:py-12 lg:py-16">
       <header class="page-header mb-8 wrap-anywhere">
         <p class="eyebrow m-0 mb-4 text-label tracking-[.12em] text-on-surface-variant">ШАГ ЗА ШАГОМ</p>
-        <h1 class="m-0 text-display tracking-[-.04em] max-[480px]:text-headline">Мои привычки</h1>
+        <h1 class="m-0 text-headline tracking-[-.04em] sm:text-display">Мои привычки</h1>
         <p class="subtitle m-0 mt-4 text-body text-on-surface-variant">Маленькие действия каждый день.</p>
-        <div class="page-actions mt-6 flex flex-wrap gap-4">
+        <div class="page-actions mt-6 flex flex-col flex-wrap gap-4 sm:flex-row">
           <button id="analysis-button" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Анализ</button>
           <button id="add-habit-button" type="button" aria-expanded="false" aria-controls="add-panel" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Добавить привычку</button>
         </div>
-        <form id="date-form" novalidate class="date-form mt-6 mb-4 [&_input]:max-w-60">
+        <form id="date-form" novalidate class="date-form mt-6 mb-4 sm:[&_input]:max-w-60">
           <label for="execution-date" class="block mb-2 text-label">Дата выполнения</label>
-          <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
+          <div class="form-row flex flex-col flex-wrap items-stretch gap-4 sm:flex-row">
             <input id="execution-date" type="text" inputmode="decimal" placeholder="ДД.ММ.ГГГГ" required aria-describedby="date-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
             <button id="calendar-toggle" type="button" aria-expanded="false" aria-controls="calendar-panel" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Календарь</button>
             <button type="submit" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Показать</button>
           </div>
-          <div id="calendar-panel" role="group" aria-label="Выбор даты в календаре" hidden class="calendar-panel max-[480px]:[.habit-list_&]:-ml-4 max-[480px]:[.habit-list_&]:w-[calc(100%+32px)] mt-4 w-full max-w-[336px] rounded-card border border-solid border-outline-variant bg-surface-container p-0">
+          <div id="calendar-panel" role="group" aria-label="Выбор даты в календаре" hidden class="calendar-panel @container/execution -ml-4 w-[calc(100%+32px)] sm:ml-0 sm:w-full mt-4 max-w-[336px] rounded-card border border-solid border-outline-variant bg-surface-container p-0">
             <div class="calendar-header mb-2 flex items-center gap-0">
-              <button id="calendar-previous" type="button" aria-label="Предыдущий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">‹</button>
+              <button id="calendar-previous" type="button" aria-label="Предыдущий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">‹</button>
               <p id="calendar-month" aria-live="polite" class="m-0 min-w-0 flex-1 text-center text-body font-semibold"></p>
-              <button id="calendar-next" type="button" aria-label="Следующий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">›</button>
+              <button id="calendar-next" type="button" aria-label="Следующий месяц" class="secondary calendar-nav h-11 min-h-11 w-11 p-0 text-title min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">›</button>
             </div>
-            <div aria-hidden="true" class="calendar-weekdays grid grid-cols-7 text-center text-label font-normal leading-8 text-on-surface-variant">
+            <div aria-hidden="true" class="calendar-weekdays hidden grid-cols-7 @[308px]/execution:grid text-center text-label font-normal leading-8 text-on-surface-variant">
               <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
             </div>
-            <div id="calendar-days" role="group" aria-labelledby="calendar-month" class="calendar-days grid grid-cols-7 text-center [&.week-picker]:grid-cols-1 [&.week-picker]:gap-2"></div>
+            <div id="calendar-days" role="group" aria-labelledby="calendar-month" class="calendar-days grid grid-cols-4 @[308px]/execution:grid-cols-7 text-center"></div>
           </div>
           <p id="date-error" role="alert" hidden class="error m-0 mt-4 min-w-0 text-label font-normal text-error wrap-anywhere"></p>
         </form>
@@ -117,14 +117,14 @@
         <div id="retained-entries"></div>
       </section>
 
-      <section id="add-panel" aria-labelledby="add-heading" hidden class="card rounded-card border border-solid border-outline-variant bg-surface-container-low p-6 text-body shadow-level-1 max-[480px]:p-4">
+      <section id="add-panel" aria-labelledby="add-heading" hidden class="card rounded-card border border-solid border-outline-variant bg-surface-container-low p-4 text-body shadow-level-1 sm:p-6">
         <h2 id="add-heading" class="m-0 mb-4 text-title tracking-[-.02em]">Новая привычка</h2>
         <form id="habit-form" novalidate>
           <label for="habit-name" class="block mb-2 text-label">Название привычки</label>
           <input id="habit-name" name="name" type="text" placeholder="Например, чтение" autocomplete="off" required aria-describedby="form-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
           <label for="habit-unit" class="block mb-2 text-label mt-4">Единица измерения</label>
-          <div class="form-row flex items-stretch gap-4 max-[480px]:flex-col">
-            <input id="habit-unit" name="unit" type="text" placeholder="Например, мин" autocomplete="off" aria-describedby="unit-hint form-error" class="w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
+          <div class="form-row flex flex-col flex-wrap items-stretch gap-4 sm:flex-row">
+            <input id="habit-unit" name="unit" type="text" placeholder="Например, мин" autocomplete="off" aria-describedby="unit-hint form-error" class="sm:flex-1 sm:basis-48 w-full min-w-0 min-h-12 rounded-control border border-solid border-outline bg-surface-container-high px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant aria-invalid:border-error focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:text-on-surface-variant disabled:opacity-100">
             <button type="submit" class="min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-primary text-on-primary hover:enabled:bg-primary-hover active:enabled:bg-primary-pressed">Добавить</button>
             <button id="cancel-add-button" type="button" class="secondary min-h-12 px-4 py-2 text-body min-w-11 max-w-full shrink-0 whitespace-normal wrap-anywhere rounded-control border-0 font-sans font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-100 disabled:cursor-default bg-secondary-container text-on-secondary-container hover:enabled:bg-primary-container hover:enabled:text-on-primary-container active:enabled:bg-surface-container-high active:enabled:text-on-surface">Отмена</button>
           </div>
@@ -149,7 +149,7 @@
           <ul id="archive-list" class="habit-list m-0 list-none p-0" aria-live="polite" aria-relevant="additions removals text" hidden></ul>
         </div>
       </section>
-      <section aria-labelledby="about-heading" class="about-project card mt-8 leading-6 [&_p]:m-0 [&_p]:mb-4 [&_ul]:m-0 [&_ul]:mb-4 [&_ul]:pl-6 [&_li+li]:mt-2 rounded-card border border-solid border-outline-variant bg-surface-container-low p-6 text-body shadow-level-1 max-[480px]:p-4">
+      <section aria-labelledby="about-heading" class="about-project card mt-8 wrap-anywhere leading-6 [&_p]:m-0 [&_p]:mb-4 [&_ul]:m-0 [&_ul]:mb-4 [&_ul]:pl-6 [&_li+li]:mt-2 rounded-card border border-solid border-outline-variant bg-surface-container-low p-4 text-body shadow-level-1 sm:p-6">
         <h2 id="about-heading" class="m-0 mb-4 text-title tracking-[-.02em]">О проекте</h2>
         <p>Эта страница для тех, кто хочет формировать привычки и следить за своим прогрессом. Личный трекер помогает планировать небольшие действия и видеть результаты со временем.</p>
         <ul>

@@ -2442,14 +2442,22 @@
     for (let index = 0; index < offset; index++) {
       const spacer = document.createElement("span");
       spacer.setAttribute("aria-hidden", "true");
+      spacer.className = "hidden @[308px]/execution:block";
       calendarDays.append(spacer);
     }
     for (let day = 1; day <= lastDay.getDate(); day++) {
       const date = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover aria-pressed:active:enabled:bg-primary-pressed disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:aria-pressed:bg-surface-container-high disabled:aria-pressed:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
-      button.textContent = day;
+      button.className = "calendar-day max-w-full whitespace-normal wrap-anywhere cursor-pointer min-h-11 min-w-11 rounded-medium border-0 bg-surface-container p-0 font-sans text-body text-on-surface hover:enabled:bg-secondary-container active:enabled:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2 aria-[current=date]:ring-1 aria-[current=date]:ring-inset aria-[current=date]:ring-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:enabled:bg-primary-hover aria-pressed:active:enabled:bg-primary-pressed disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:aria-pressed:bg-surface-container-high disabled:aria-pressed:text-on-surface-variant disabled:opacity-100 disabled:cursor-default";
+      const weekday = document.createElement("span");
+      weekday.className = "block text-label font-normal @[308px]/execution:hidden";
+      weekday.setAttribute("aria-hidden", "true");
+      weekday.textContent = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"][(offset + day - 1) % 7];
+      const dayNumber = document.createElement("span");
+      dayNumber.className = "block";
+      dayNumber.textContent = day;
+      button.append(weekday, dayNumber);
       button.dataset.date = date;
       button.setAttribute("aria-label", displayDate(date));
       button.setAttribute("aria-pressed", String(date === selectedDate));
