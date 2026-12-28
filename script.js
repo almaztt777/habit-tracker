@@ -1026,8 +1026,8 @@
     for (const id of ids.filter((id) => !data.habits.some((habit) => habit.id === id))) {
       const label = document.createElement("label");
       const input = document.createElement("input");
-      label.className = "grid grid-cols-[44px_minmax(0,1fr)] min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere";
-      input.className = "m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
+      label.className = "grid grid-cols-[24px_minmax(0,1fr)] min-h-11 min-w-0 items-center gap-4 m-0 cursor-pointer text-body wrap-anywhere";
+      input.className = "m-0 h-6 min-h-6 w-6 min-w-6 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
       input.type = "checkbox"; input.name = "habits"; input.value = id; input.checked = true;
       label.append(input, document.createTextNode(`${analysisNames.get(id) ?? "Выбранная привычка"} · Больше не существует`));
       analysisChoices.append(label);
@@ -1040,8 +1040,8 @@
       for (const habit of habits) {
         const label = document.createElement("label");
         const input = document.createElement("input");
-        label.className = "grid grid-cols-[44px_minmax(0,1fr)] min-h-11 min-w-0 items-center gap-4 m-0 text-body wrap-anywhere";
-        input.className = "m-0 h-11 min-h-11 w-11 min-w-11 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
+        label.className = "grid grid-cols-[24px_minmax(0,1fr)] min-h-11 min-w-0 items-center gap-4 m-0 cursor-pointer text-body wrap-anywhere";
+        input.className = "m-0 h-6 min-h-6 w-6 min-w-6 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2";
         input.type = "checkbox"; input.name = "habits"; input.value = habit.id; input.checked = ids.includes(habit.id);
         input.setAttribute("aria-describedby", "analysis-error");
         label.append(input, document.createTextNode(`${habit.name} · ${habit.unit || "Единица не назначена"}`));
